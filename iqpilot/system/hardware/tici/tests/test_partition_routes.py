@@ -128,3 +128,30 @@ def test_direct_route_is_preferred(tmp_path, monkeypatch):
   monkeypatch.setattr(agnos, '_partition_routes', {})
   agnos.preflight_partition_io([str(partition)], Log())
   assert agnos._partition_routes == {str(partition): 'direct'}
+
+
+@pytest.mark.parametrize("partition,slot,label", [
+  ({"name": "splash", "has_ab": False}, 1, "splash"),
+  ({"name": "xbl_config"}, 0, "xbl_config_a"),
+  ({"name": "devcfg"}, 1, "devcfg_b"),
+])
+def test_partition_lookup_uses_exact_sysfs_label_when_alias_is_missing(tmp_path, monkeypatch, partition, slot, label):
+  dev = tmp_path / "dev"
+  sysfs = tmp_path / "sys/class/block"
+  alias = dev / "disk/by-partlabel" / label
+  alias.parent.mkdir(parents=True)
+  alias.symlink_to(dev / "missing")
+  monkeypatch.setattr(agnos, "DEV_ROOT", dev)
+  monkeypatch.setattr(agnos, "BLOCK_SYSFS", sysfs)
+  for entry, name in [("sde41", f"{label}_extra"), ("sde42", label)]:
+    path = sysfs / entry
+    path.mkdir(parents=True)
+    (path / "uevent").write_text(f"DEVNAME={entry}\nPARTNAME={name}\n")
+  (dev / "sde41").touch()
+
+  assert agnos.get_partition_path(slot, partition) == str(alias)
+  (dev / "sde42").touch()
+  assert agnos.get_partition_path(slot, partition) == str(dev / "sde42")
+  alias.unlink()
+  alias.symlink_to(dev / "sde42")
+  assert agnos.get_partition_path(slot, partition) == str(alias)

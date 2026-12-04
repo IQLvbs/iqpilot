@@ -2,16 +2,30 @@
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null && pwd )"
 
-AGNOS_PY=$1
-MANIFEST=$2
-
-if [[ ! -f "$AGNOS_PY" || ! -f "$MANIFEST" ]]; then
+if [[ ! -f "${1:-}" || ! -f "${2:-}" ]]; then
   echo "invalid args"
   exit 1
 fi
 
 if systemctl is-active --quiet weston-ready; then
-  $DIR/updater_weston $AGNOS_PY $MANIFEST
-else
-  $DIR/updater_magic $AGNOS_PY $MANIFEST
+  exec "$DIR/updater_weston" "$@"
 fi
+
+STOCK_UPDATER=/usr/comma/updater
+if [ -x "$STOCK_UPDATER" ]; then
+  if [[ "$(head -c 4 "$STOCK_UPDATER")" == $'\177ELF' ]]; then
+    exec "$STOCK_UPDATER" "$@"
+  fi
+
+  # The transitional stock zipapps avoid raygui. Use them when system pyray
+  # no longer provides the raygui API used by updater_magic.
+  case "$(cat /VERSION 2>/dev/null)" in
+    20.2|20.3|20.4)
+      if /usr/local/venv/bin/python3 -I -c 'import pyray; raise SystemExit(1 if hasattr(pyray, "GuiTextAlignment") else 0)'; then
+        exec "$STOCK_UPDATER" "$@"
+      fi
+      ;;
+  esac
+fi
+
+exec "$DIR/updater_magic" "$@"

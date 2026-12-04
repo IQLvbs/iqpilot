@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 import base64
+import fcntl
 import hashlib
 import json
+import logging
 import lzma
 import os
 import shlex
+import stat
 import struct
 import subprocess
 import time
 from collections.abc import Generator
+from contextlib import closing, contextmanager, ExitStack, suppress
+from pathlib import Path
 
 import sys
 _VENV_PY = "/usr/local/venv/bin/python3"
@@ -36,6 +41,13 @@ SPARSE_CHUNK_FMT = struct.Struct('H2xI4x')
 IQPILOT_MANIFEST_PUBLIC_KEY = bytes.fromhex("40ae3f81b77506ecc4982a1ca37ba1d6f8765d2ae510eae9039577206c3e5732")
 
 AGNOS_MANIFEST_FILE = "system/hardware/tici/agnos.json"
+# Per-boot tmpfs shared with hephaestusd, which runs with PrivateTmp=yes.
+UPDATE_STATE_ROOT = Path("/dev/shm")
+UPDATE_LOCK = "update.lock"
+SWAPPED_MARKER = "swapped"
+DEV_ROOT = Path("/dev")
+BLOCK_SYSFS = Path("/sys/class/block")
+UFS_SCSI_DEVICE = BLOCK_SYSFS / "sdb/device"
 
 LFS_POINTER_MAGIC = b"version https://git-lfs"
 # Cloudflare cuts a proxied response off after ~100 s, so a part slower than ~900 KB/s only completes through range resumes.
@@ -60,9 +72,31 @@ def _image_auth_module():
     pass
   return None
 
+def _redirect_closed_pipe(stream) -> None:
+  with open(os.devnull, "w") as sink:
+    os.dup2(sink.fileno(), stream.fileno())
+
+
+class _UpdaterLogHandler(logging.StreamHandler):
+  def handleError(self, record):
+    if isinstance(sys.exc_info()[1], BrokenPipeError):
+      _redirect_closed_pipe(self.stream)
+    else:
+      super().handleError(record)
+
+
+def _report(msg: str, *, file=None) -> None:
+  stream = sys.stdout if file is None else file
+  try:
+    print(msg, file=stream, flush=True)
+  except BrokenPipeError:
+    # Let a detached flasher finish writing and flush cleanly at process exit.
+    _redirect_closed_pipe(stream)
+
+
 # The updater UIs read stdout as "<text>:<percent>" progress, so diagnostics must stay off stdout.
 def _diag(msg: str) -> None:
-  print(msg, file=sys.stderr, flush=True)
+  _report(msg, file=sys.stderr)
 
 def _is_private_os_image(url: str) -> bool:
   return "/iq.lvbs/iqos/" in url.lower()
@@ -377,7 +411,7 @@ class _ChainedParts:
           resumes += 1
           if resumes > PART_RESUME_LIMIT:
             raise
-          print(f"Resuming {u} at {received} bytes ({resumes})", flush=True)
+          _report(f"Resuming {u} at {received} bytes ({resumes})")
           time.sleep(PART_RESUME_DELAY)
 
 class StreamingDecompressor:
@@ -461,12 +495,22 @@ def slot_number_to_suffix(slot_number: int) -> str:
   return '_a' if slot_number == 0 else '_b'
 
 def get_partition_path(target_slot_number: int, partition: dict) -> str:
-  path = f"/dev/disk/by-partlabel/{partition['name']}"
-
+  label = partition["name"]
   if partition.get('has_ab', True):
-    path += slot_number_to_suffix(target_slot_number)
+    label += slot_number_to_suffix(target_slot_number)
 
-  return path
+  path = DEV_ROOT / "disk/by-partlabel" / label
+  if not path.exists():
+    partname = f"PARTNAME={label}".encode()
+    for event in BLOCK_SYSFS.glob("*/uevent"):
+      try:
+        if partname in event.read_bytes().splitlines():
+          device = DEV_ROOT / event.parent.name
+          if device.exists():
+            return str(device)
+      except OSError:
+        continue
+  return str(path)
 
 # IQ.OS 4.9.9.4 workaround: udev gives the loader and system partitions to root:otaflash 0660, and only
 # `iq` is listed in otaflash. iq.service runs as User=comma, the same uid 1000 under another name, so
@@ -570,9 +614,11 @@ class _PipedWriter:
     self.proc.stdin.write(data)
 
   def close(self) -> None:
-    self.proc.stdin.close()
-    if self.proc.wait() != 0:
-      raise OSError(f"writing {self.path} through {self.route} failed ({self.proc.returncode})")
+    try:
+      self.proc.stdin.close()
+    finally:
+      if self.proc.wait() != 0:
+        raise OSError(f"writing {self.path} through {self.route} failed ({self.proc.returncode})")
 
 
 def open_partition_writer(path: str):
@@ -615,22 +661,19 @@ def extract_compressed_image(target_slot_number: int, partition: dict, cloudlog)
   path = get_partition_path(target_slot_number, partition)
   downloader = StreamingDecompressor(partition['url'], parts=int(partition.get('url_parts', 0)))
 
-  out = open_partition_writer(path)
-
   last_p = 0
   written = 0
   raw_hash = hashlib.sha256()
   f = unsparsify if partition['sparse'] else noop
-  for chunk in f(downloader):
-    raw_hash.update(chunk)
-    out.write(chunk)
-    written += len(chunk)
-    p = int(written / partition['size'] * 100)
-    if p != last_p:
-      last_p = p
-      print(f"Installing {partition['name']}: {p}", flush=True)
-
-  out.close()
+  with closing(open_partition_writer(path)) as out:
+    for chunk in f(downloader):
+      raw_hash.update(chunk)
+      out.write(chunk)
+      written += len(chunk)
+      p = int(written / partition['size'] * 100)
+      if p != last_p:
+        last_p = p
+        _report(f"Installing {partition['name']}: {p}")
 
   if raw_hash.hexdigest().lower() != partition['hash_raw'].lower():
     raise Exception(f"Raw hash mismatch '{raw_hash.hexdigest().lower()}'")
@@ -661,24 +704,107 @@ def flash_partition(target_slot_number: int, partition: dict, cloudlog, standalo
   if not full_check:
     write_partition_at(path, partition['size'], partition['hash_raw'].lower().encode())
 
-def swap(manifest_path: str, target_slot_number: int, cloudlog) -> None:
-  verify_manifest_signature(manifest_path)
-  update = json.load(open(manifest_path))
-  for partition in update:
-    if not partition.get('full_check', False):
-      clear_partition_hash(target_slot_number, partition)
+@contextmanager
+def _open_state_file(state_fd: int, name: str, flags: int, mode: str):
+  fd = os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=state_fd)
+  with os.fdopen(fd, mode) as file:
+    info = os.fstat(file.fileno())
+    if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.geteuid():
+      raise PermissionError(f"Untrusted AGNOS update state file: {name}")
+    yield file
 
-  while True:
-    out = subprocess.check_output(f"sudo -n abctl --set_active {target_slot_number}", shell=True, stderr=subprocess.STDOUT, encoding='utf8')
-    if ("No such file or directory" not in out) and ("lun as boot lun" in out):
-      cloudlog.info(f"Swap successful {out}")
-      break
+
+@contextmanager
+def agnos_update_lock():
+  state_path = UPDATE_STATE_ROOT / f"iqpilot-agnos-{os.geteuid()}"
+  state_path.mkdir(mode=0o700, exist_ok=True)
+  state_fd = os.open(state_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+  try:
+    info = os.fstat(state_fd)
+    if stat.S_IMODE(info.st_mode) != 0o700 or info.st_uid != os.geteuid():
+      raise PermissionError(f"Untrusted AGNOS update state directory: {state_path}")
+    with _open_state_file(state_fd, UPDATE_LOCK, os.O_RDWR | os.O_CREAT, "r+") as lock:
+      fcntl.flock(lock, fcntl.LOCK_EX)
+      yield state_fd
+  finally:
+    os.close(state_fd)
+
+
+def _swap_marker_key(manifest: bytes, target_slot_number: int) -> str:
+  return f"{target_slot_number}:{hashlib.sha256(manifest).hexdigest()}"
+
+
+def _is_already_swapped(manifest_path: str, target_slot_number: int, state_fd: int) -> bool:
+  try:
+    with _open_state_file(state_fd, SWAPPED_MARKER, os.O_RDONLY, "r") as marker:
+      expected = _swap_marker_key(Path(manifest_path).read_bytes(), target_slot_number)
+      return marker.read(len(expected) + 1) == expected
+  except (OSError, UnicodeError):
+    return False
+
+
+def _discard_swap_marker(state_fd: int) -> None:
+  with suppress(FileNotFoundError):
+    os.unlink(SWAPPED_MARKER, dir_fd=state_fd)
+
+
+def _verify_boot_lun(target_slot_number: int) -> None:
+  # Stock abctl uses sdb's SCSI device on the Qualcomm UFS controller.
+  # Kernels exposing the attribute put it on the controller above that device.
+  for device in UFS_SCSI_DEVICE.resolve().parents:
+    try:
+      value = (device / "attributes/boot_lun_enabled").read_text()
+    except FileNotFoundError:
+      continue
+    expected = target_slot_number + 1
+    if int(value.strip(), 0) != expected:
+      raise ValueError(f"UFS boot LUN is {value.strip()}, expected {expected}")
+    return
+
+
+def swap(manifest_path: str, target_slot_number: int, cloudlog, state_fd: int) -> None:
+  verify_manifest_signature(manifest_path)
+  manifest = Path(manifest_path).read_bytes()
+  update = json.loads(manifest)
+  _discard_swap_marker(state_fd)
+
+  attempts = 5
+  for attempt in range(attempts):
+    try:
+      result = subprocess.run(["sudo", "-n", "abctl", "--set_active", str(target_slot_number)],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+      output = result.stdout.casefold()
+      # Legacy abctl prints the boot LUN message even when the UFS ioctl fails.
+      if result.returncode or "lun as boot lun" not in output or any(msg in output for msg in ("no such file or directory", "error", "failed")):
+        raise RuntimeError(f"abctl exited {result.returncode}: {result.stdout.strip()}")
+      _verify_boot_lun(target_slot_number)
+    except (OSError, RuntimeError, ValueError) as exc:
+      cloudlog.error("Swap failed: %s", exc)
     else:
-      cloudlog.error(f"Swap failed {out}")
+      # Publish the reboot signal before invalidating the verification trailers.
+      with _open_state_file(state_fd, SWAPPED_MARKER, os.O_WRONLY | os.O_CREAT | os.O_EXCL, "w") as marker:
+        marker.write(_swap_marker_key(manifest, target_slot_number))
+        marker.flush()
+        os.fsync(marker.fileno())
+      for partition in update:
+        if not partition.get('full_check', False):
+          clear_partition_hash(target_slot_number, partition)
+      cloudlog.info("Swap successful %s", result.stdout.strip())
+      return
+    if attempt + 1 < attempts:
+      time.sleep(1)
+  raise RuntimeError(f"Could not activate AGNOS slot {target_slot_number} after {attempts} attempts")
 
 def flash_agnos_update(manifest_path: str, target_slot_number: int, cloudlog, standalone=False) -> None:
+  with agnos_update_lock() as state_fd:
+    if not _is_already_swapped(manifest_path, target_slot_number, state_fd):
+      _flash_agnos_update(manifest_path, target_slot_number, cloudlog, state_fd, standalone)
+
+
+def _flash_agnos_update(manifest_path: str, target_slot_number: int, cloudlog, state_fd: int, standalone=False) -> None:
   verify_manifest_signature(manifest_path)
   update = json.load(open(manifest_path))
+  _discard_swap_marker(state_fd)
 
   cloudlog.info(f"Target slot {target_slot_number}")
 
@@ -719,9 +845,8 @@ def preflight_image_auth(manifest_path: str) -> None:
         raise RuntimeError(_os_auth_error(url))
       return
 
-if __name__ == "__main__":
+def main() -> int:
   import argparse
-  import logging
 
   parser = argparse.ArgumentParser(description="Flash and verify AGNOS update",
                                    formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -732,28 +857,44 @@ if __name__ == "__main__":
   parser.add_argument("manifest", help="Manifest json")
   args = parser.parse_args()
 
-  logging.basicConfig(level=logging.INFO)
+  logging.basicConfig(level=logging.INFO, handlers=[_UpdaterLogHandler()])
+  logging.raiseExceptions = False
 
   if args.check_auth:
     try:
       preflight_image_auth(args.manifest)
     except Exception as e:
       print(f"Error: {e}", flush=True)
-      exit(1)
-    exit(0)
+      return 1
+    return 0
 
-  target_slot_number = get_target_slot_number()
-  if args.verify:
-    if verify_agnos_update(args.manifest, target_slot_number):
-      swap(args.manifest, target_slot_number, logging)
-      exit(0)
-    exit(1)
-  elif args.swap:
-    while not verify_agnos_update(args.manifest, target_slot_number):
-      logging.error("Verification failed. Flashing AGNOS")
-      flash_agnos_update(args.manifest, target_slot_number, logging, standalone=True)
+  with ExitStack() as operation:
+    try:
+      state_fd = operation.enter_context(agnos_update_lock())
+    except OSError as exc:
+      _diag(f"Cannot lock AGNOS update state: {exc}")
+      return os.EX_TEMPFAIL
 
-    logging.warning(f"Verification succeeded. Swapping to slot {target_slot_number}")
-    swap(args.manifest, target_slot_number, logging)
-  else:
-    flash_agnos_update(args.manifest, target_slot_number, logging, standalone=True)
+    # Activation clears the verification hashes. After a UI exit or a racing
+    # verify, the next operation can still tell that the device should reboot.
+    target_slot_number = get_target_slot_number()
+    if _is_already_swapped(args.manifest, target_slot_number, state_fd):
+      return 0
+    if args.verify:
+      if not verify_agnos_update(args.manifest, target_slot_number):
+        return 1
+      swap(args.manifest, target_slot_number, logging, state_fd)
+    elif args.swap:
+      while not verify_agnos_update(args.manifest, target_slot_number):
+        logging.error("Verification failed. Flashing AGNOS")
+        _flash_agnos_update(args.manifest, target_slot_number, logging, state_fd, standalone=True)
+
+      logging.warning(f"Verification succeeded. Swapping to slot {target_slot_number}")
+      swap(args.manifest, target_slot_number, logging, state_fd)
+    else:
+      _flash_agnos_update(args.manifest, target_slot_number, logging, state_fd, standalone=True)
+  return 0
+
+
+if __name__ == "__main__":
+  sys.exit(main())
