@@ -599,9 +599,14 @@ class SelfdriveD(GapButtonActions):
       self.events.remove(EventName.canBusMissing)
       self.events.remove(EventName.canError)
 
+    self._update_gap_button(CS)
+
+  def _update_gap_button(self, CS):
+    if CS is self.CS_prev:
+      return
     GapButtonActions.update(self, CS, self.events_iq, self.experimental_mode)
 
-    # decrement personality on distance button press
+    # Cycle personality on release unless the hold action consumed this press.
     if self.CP.openpilotLongitudinalControl:
       if any(not be.pressed and be.type == ButtonType.gapAdjustCruise for be in CS.buttonEvents):
         if not self.experimental_mode_switched:
@@ -738,6 +743,7 @@ class SelfdriveD(GapButtonActions):
     iq_state_msg = messaging.new_message('iqState')
     iq_state_msg.valid = True
     iq_state = iq_state_msg.iqState
+    iq_state.cruiseSteeringPaused = self.aol.cruise_steering_paused
     aol = iq_state.aol
     aol.state = self.aol.state_machine.state
     aol.enabled = self.aol.enabled

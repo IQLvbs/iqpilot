@@ -246,14 +246,17 @@ class CarControllerParams:
         elif CP.transmissionType == TransmissionType.direct:
           self.shifter_values = can_define.dv["Motor_EV_01"]["MO_Waehlpos"]
 
+        split_distance_rocker = CP.carFingerprint == CAR.AUDI_A3_MK3 and CP.openpilotLongitudinalControl
         self.BUTTONS = [
           Button(structs.CarState.ButtonEvent.Type.setCruise, "GRA_ACC_01", "GRA_Tip_Setzen", [1]),
           Button(structs.CarState.ButtonEvent.Type.resumeCruise, "GRA_ACC_01", "GRA_Tip_Wiederaufnahme", [1]),
           Button(structs.CarState.ButtonEvent.Type.accelCruise, "GRA_ACC_01", "GRA_Tip_Hoch", [1]),
           Button(structs.CarState.ButtonEvent.Type.decelCruise, "GRA_ACC_01", "GRA_Tip_Runter", [1]),
           Button(structs.CarState.ButtonEvent.Type.cancel, "GRA_ACC_01", "GRA_Abbrechen", [1]),
-          Button(structs.CarState.ButtonEvent.Type.gapAdjustCruise, "GRA_ACC_01", "GRA_Verstellung_Zeitluecke", [1, 2, 3]),
+          Button(structs.CarState.ButtonEvent.Type.gapAdjustCruise, "GRA_ACC_01", "GRA_Verstellung_Zeitluecke", [2, 3] if split_distance_rocker else [1, 2, 3]),
         ]
+        if split_distance_rocker:
+          self.BUTTONS.append(Button(structs.CarState.ButtonEvent.Type.gapDecrease, "GRA_ACC_01", "GRA_Verstellung_Zeitluecke", [1]))
 
       self.LDW_MESSAGES = {
         "none": 0,                            # Nothing to display

@@ -287,6 +287,7 @@ class SteeringAssistanceBehavior:
     self.events, self.events_iq = sd.events, sd.events_iq
 
     self.enabled = self.active = self.available = False
+    self.cruise_steering_paused = False
     self.pause_on_lateral_override = False
     self._main_live = None
     self._main_live_prev = False
@@ -488,7 +489,7 @@ class SteeringAssistanceBehavior:
     if self.main_enabled_toggle and self._main_live and (resume or not self._main_live_prev):
       self._emit(_Q.alcEngaged)
 
-  def _phase_buttons(self, cs):
+  def _phase_buttons(self, cs, distance_pressed):
     kill_all = False
     long_dropped_out = self.selfdrive.enabled_prev and not self.selfdrive.enabled
     for be in cs.buttonEvents:
@@ -502,6 +503,14 @@ class SteeringAssistanceBehavior:
       self._emit(_Q.alcDisengaged)
       if self.selfdrive.enabled:
         kill_all = True
+    if distance_pressed:
+      if self.enabled:
+        self._emit(_Q.alcDisengaged)
+      elif self._lateral_offered(cs) and (self._main_live or not self.main_enabled_toggle):
+        blocked = any(self.events.contains(et) or self.events_iq.contains(et)
+                      for et in (ET.NO_ENTRY, ET.USER_DISABLE, ET.IMMEDIATE_DISABLE, ET.SOFT_DISABLE))
+        if not blocked:
+          self._emit(_Q.alcEngaged)
     return kill_all
 
   def _phase_availability(self, cs):
@@ -526,12 +535,12 @@ class SteeringAssistanceBehavior:
     if held and self._may_silently_resume(cs):
       self._emit(_Q.alcEngagedSilent)
 
-  def update_events(self, cs):
+  def update_events(self, cs, distance_pressed=False):
     self._track_main_cruise(cs)
     self._phase_joystick(cs)
     self._phase_soften_for_lateral_session(cs)
     self._phase_engagement(cs)
-    kill_all = self._phase_buttons(cs)
+    kill_all = self._phase_buttons(cs, distance_pressed)
     self._phase_availability(cs)
     self._phase_brake_policy(cs)
     self._phase_resume_from_pause(cs)
@@ -543,10 +552,27 @@ class SteeringAssistanceBehavior:
       self._raise(_E.buttonCancel)
 
   def update(self, cs):
+    sd = self.selfdrive
+    # A receive timeout reuses CS_prev, including its previous button edges.
+    distance_pressed = (cs is not sd.CS_prev and cs.canValid
+                        and any(b.type == _BTN.gapDecrease and b.pressed for b in cs.buttonEvents))
     if not self.enabled_toggle and not self.params.get_bool("JoystickDebugMode"):
+      # With ordinary cruise, the rocker can suppress steering only within an existing engagement.
+      if not sd.enabled:
+        self.cruise_steering_paused = False
+      elif distance_pressed:
+        self.cruise_steering_paused = not self.cruise_steering_paused
+        self._emit(_Q.laneCenteringOff if self.cruise_steering_paused else _Q.laneCenteringSelected)
       return
-    self.update_events(cs)
+    was_enabled = self.enabled
+    self.update_events(cs, distance_pressed)
     self.update_state()
+    if self.enabled or not sd.enabled:
+      self.cruise_steering_paused = False
+    elif distance_pressed and was_enabled:
+      self.cruise_steering_paused = True
+    if distance_pressed and was_enabled != self.enabled:
+      self._emit(_Q.laneCenteringSelected if self.enabled else _Q.laneCenteringOff)
 
   def update_state(self):
     sd = self.selfdrive
