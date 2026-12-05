@@ -343,6 +343,7 @@ struct CarState {
       paddleLeft @13;
       paddleRight @14;
       travelAssist @15;
+      gapDecrease @16;
     }
   }
 

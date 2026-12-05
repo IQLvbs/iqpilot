@@ -4,6 +4,8 @@ Copyright © IQ.Lvbs, part of Project Teal Lvbs, All Rights Reserved, licensed u
 
 from types import SimpleNamespace
 
+import pytest
+
 from iqpilot.cereal import custom
 from iqdbc.car import structs
 from iqdbc.car.hyundai.values import HyundaiFlags, HyundaiFlagsIQ
@@ -91,6 +93,7 @@ def make_car_state():
 
 def make_vw_car_state(cruise_available: bool, cruise_fault_lateral: bool = False, acc_faulted: bool = False):
   return SimpleNamespace(
+    canValid=True,
     started=True,
     standstill=False,
     doorOpen=False,
@@ -204,6 +207,42 @@ def make_engaged_guidance(pause_on_steering_override: bool):
   guidance.enabled = True
   guidance.state_machine.state = GuidanceState.enabled
   return guidance, selfdrive
+
+
+def distance_press():
+  cs = make_vw_car_state(cruise_available=True)
+  cs.buttonEvents = [structs.CarState.ButtonEvent(pressed=True, type=ButtonType.gapDecrease)]
+  return cs
+
+
+@pytest.mark.parametrize("event", [EventName.steerUnavailable, EventName.buttonCancel, EventName.wrongGear, EventName.belowEngageSpeed])
+def test_distance_press_cannot_override_entry_block(event):
+  sd = make_selfdrive(0, brand="volkswagen")
+  guidance = SteeringAssistanceBehavior(sd)
+  sd.events.add(event)
+  guidance.update(distance_press())
+  assert not guidance.active
+  assert not sd.events_iq.has(EventNameIQ.laneCenteringSelected)
+  assert guidance.state_machine.state == GuidanceState.disabled
+
+
+def test_distance_press_outside_cruise_and_disengagement_reset():
+  sd = make_selfdrive(0, brand="volkswagen", aol_enabled=False)
+  guidance = SteeringAssistanceBehavior(sd)
+  guidance.update(distance_press())
+  assert not guidance.cruise_steering_paused and not guidance.active
+
+  sd.enabled = True
+  invalid_press = distance_press()
+  invalid_press.canValid = False
+  guidance.update(invalid_press)
+  assert not guidance.cruise_steering_paused
+  guidance.update(distance_press())
+  assert guidance.cruise_steering_paused
+
+  sd.enabled = False
+  guidance.update(make_vw_car_state(cruise_available=True))
+  assert not guidance.cruise_steering_paused
 
 
 def test_steering_override_parks_guidance_when_enabled():
