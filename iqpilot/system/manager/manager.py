@@ -77,6 +77,10 @@ def _acquire_drm_fd() -> None:
 
 
 def manager_init() -> None:
+  from iqpilot.system.hardware import TICI
+  from iqpilot.system.hardware.attestation import enforce_genuine_hardware
+  enforce_genuine_hardware(Params(), TICI, get_serial=HARDWARE.get_serial)
+
   _acquire_drm_fd()
   normalize_tree(BASEDIR)
   heal_param_perms()

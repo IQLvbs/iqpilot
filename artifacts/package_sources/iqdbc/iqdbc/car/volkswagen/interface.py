@@ -128,7 +128,7 @@ class CarInterface(CarInterfaceBase):
       else:
         safety_configs = [get_safety_config(structs.CarParams.SafetyModel.volkswagenMqbEvo)]
 
-      if ret.flags & VolkswagenFlags.MEB_GEN2:
+      if ret.flags & VolkswagenFlags.MEB_GEN2 or (ret.flags & VolkswagenFlags.MQB_EVO and fingerprint[0].get(0x10B) == 48 and fingerprint[0].get(0xFC) == 64):
         safety_configs[0].safetyParam |= VolkswagenSafetyFlags.ALT_CRC_VARIANT_1.value
       if ret.flags & VolkswagenFlags.MQB_EVO:
         safety_configs[0].safetyParam |= VolkswagenSafetyFlags.NO_GAS_OFFSET.value

@@ -40,6 +40,30 @@ function set_lite_hw() {
   fi
 }
 
+function iq_attestation_enforced() {
+  [ "$IQ_HWGATE" = "1" ] && return 0
+  [ "$(cat /data/params/d/HardwareAttestationEnforced 2>/dev/null)" = "1" ] && return 0
+  return 1
+}
+
+function iq_emulation_detected() {
+  local model vendor htype f
+  model="$(tr -d '\0' < /sys/firmware/devicetree/base/model 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+  case "$model" in *dummy-virt*|*qemu*) return 0 ;; esac
+  for f in sys_vendor product_name board_vendor bios_vendor; do
+    vendor="$(tr '[:upper:]' '[:lower:]' < "/sys/class/dmi/id/$f" 2>/dev/null)"
+    case "$vendor" in
+      *qemu*|*bochs*|*seabios*|*virtualbox*|*vmware*|*kvm*|*"virtual machine"*|*innotek*) return 0 ;;
+    esac
+  done
+  htype="$(tr '[:upper:]' '[:lower:]' < /sys/hypervisor/type 2>/dev/null)"
+  case "$htype" in
+    *xen*|*kvm*|*vmware*|*hyperv*|*microsoft*|*bhyve*|*uml*|*qemu*|*parallels*|*vbox*|*virtualbox*) return 0 ;;
+  esac
+  awk -F: '{ name=$1; gsub(/[ \t]/,"",name); if (tolower(name)=="flags") { n=split($2,a,/[ \t]+/); for (i=1;i<=n;i++) if (tolower(a[i])=="hypervisor") found=1 } } END { exit (found?0:1) }' /proc/cpuinfo 2>/dev/null && return 0
+  return 1
+}
+
 function install_iq_command() {
   local rc_file="$HOME/.bashrc"
 
@@ -265,7 +289,9 @@ function launch {
   # be reachable for device recovery.
   # On IQ.OS 4.9.9.2+ the root boot-prepare oneshot already installed+started these; skip the owner-sudo path.
   # Exception: if boot-prepare ran before the checkout existed (first boot after flash), the services weren't started.
-  if [ ! -f /run/iqpilot-boot-prepare.done ] || ! systemctl is-active --quiet hephaestusd.service; then
+  if iq_attestation_enforced && iq_emulation_detected; then
+    echo "IQ.Pilot: emulation detected with hardware attestation enforced; not starting recovery services"
+  elif [ ! -f /run/iqpilot-boot-prepare.done ] || ! systemctl is-active --quiet hephaestusd.service; then
   for service_name in hephaestusd ble-transportd flockd; do
     service_src="$DIR/iqpilot/system/${service_name}.service"
     service_dst="/etc/systemd/system/${service_name}.service"

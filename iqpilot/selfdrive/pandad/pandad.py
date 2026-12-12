@@ -10,6 +10,7 @@ from panda import Panda, PandaDFU, PandaProtocolMismatch, FW_PATH
 from iqpilot.common.basedir import BASEDIR
 from iqpilot.common.params import Params
 from iqpilot.system.hardware import HARDWARE
+from iqpilot.system.hardware.attestation import attestation_enforced, verify_panda_signature
 from iqpilot.common.swaglog import cloudlog
 
 
@@ -151,6 +152,15 @@ def main() -> None:
 
       # log panda fw versions
       params.put("PandaSignatures", b','.join(p.get_signature() for p in pandas))
+
+      if attestation_enforced(params):
+        for panda in pandas:
+          if not check_panda_support(panda):
+            continue
+          expected = get_expected_signature(panda)
+          if not verify_panda_signature(panda.get_signature(), expected):
+            cloudlog.event("hwgate.panda_attestation_failed", serial=panda.get_usb_serial())
+            raise AssertionError(f"panda {panda.get_usb_serial()} failed signed-firmware attestation")
 
       for panda in pandas:
         # skip health check if the detected panda is not supported
