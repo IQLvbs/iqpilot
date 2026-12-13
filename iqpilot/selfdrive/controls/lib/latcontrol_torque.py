@@ -576,6 +576,7 @@ LAT_ACCEL_REQUEST_BUFFER_SECONDS = 1.0
 VERSION = 1
 
 TUCSON_FINGERPRINT = "HYUNDAI_TUCSON_4TH_GEN"
+RAM_1500_FINGERPRINT = "RAM_1500_5TH_GEN"
 # Measured on one owner's Tucson drives; every table is scoped to this fingerprint.
 LAT_ACCEL_FACTOR_SPEED_TABLE = {
   TUCSON_FINGERPRINT: ([8.0, 12.0, 15.0, 25.0], [2.95, 3.45, 4.05, 4.05]),
@@ -595,6 +596,9 @@ LAT_TUNE_V7 = {
     "friction_speed": ([15.0, 20.0, 27.0], [0.12, 0.09, 0.05]),
     "friction_threshold": 0.5,
     "jerk_gain_speed": ([15.0, 25.0], [1.0, 0.5]),
+  },
+  RAM_1500_FINGERPRINT: {
+    "friction_speed": ([17.0, 21.0], [0.15, 0.075]),
   },
 }
 LAT_TUNE_V8 = {
