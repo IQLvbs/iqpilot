@@ -64,7 +64,8 @@ class CarInterface(CarInterfaceBase):
 
     # Ram
     elif candidate == CAR.RAM_1500_5TH_GEN:
-      ret.steerActuatorDelay = 0.2
+      # EPS rack friction holds the wheel until torque moves ~65/350 past its last position, so request-to-yaw is ~0.7 s
+      ret.steerActuatorDelay = 0.5
       ret.wheelbase = 3.88
       # Older EPS FW allow steer to zero
       if any(fw.ecu == 'eps' and b"68" < fw.fwVersion[:4] <= b"6831" for fw in car_fw):
