@@ -1,5 +1,5 @@
 # Copyright (c) 2026 IQ.Lvbs. All rights reserved.
-DEDICATED_TUNE_FINGERPRINTS = frozenset({"HYUNDAI_TUCSON_4TH_GEN"})
+DEDICATED_TUNE_FINGERPRINTS = frozenset({"HYUNDAI_TUCSON_4TH_GEN", "RAM_1500_5TH_GEN"})
 
 
 def uses_hkg_tuning(cp) -> bool:
