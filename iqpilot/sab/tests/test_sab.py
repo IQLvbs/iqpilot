@@ -4,12 +4,15 @@ Copyright © IQ.Lvbs, part of Project Teal Lvbs, All Rights Reserved, licensed u
 
 from types import SimpleNamespace
 
+import pytest
+
 from iqpilot.cereal import custom
 from iqdbc.car import structs
 from iqdbc.car.hyundai.values import HyundaiFlags, HyundaiFlagsIQ
-from iqpilot.sab.behavior import SteeringAssistanceBehavior
+from iqpilot.sab.behavior import DriverInterventionMode, SteeringAssistanceBehavior
 from iqpilot.selfdrive.selfdrived.iq_events import IQEvents
 from iqpilot.selfdrive.selfdrived.events import Events
+from iqpilot.selfdrive.selfdrived.state import StateMachine
 from iqpilot.cereal import log
 
 
@@ -91,6 +94,7 @@ def make_car_state():
 
 def make_vw_car_state(cruise_available: bool, cruise_fault_lateral: bool = False, acc_faulted: bool = False):
   return SimpleNamespace(
+    canValid=True,
     started=True,
     standstill=False,
     doorOpen=False,
@@ -99,6 +103,7 @@ def make_vw_car_state(cruise_available: bool, cruise_fault_lateral: bool = False
     vEgo=0.0,
     gasPressed=False,
     brakePressed=False,
+    regenBraking=False,
     cruiseState=SimpleNamespace(available=cruise_available),
     lateralAvailable=cruise_available or cruise_fault_lateral,
     cruiseFaultLateralMode=cruise_fault_lateral,
@@ -204,6 +209,117 @@ def make_engaged_guidance(pause_on_steering_override: bool):
   guidance.enabled = True
   guidance.state_machine.state = GuidanceState.enabled
   return guidance, selfdrive
+
+
+def lane_centering_press():
+  cs = make_vw_car_state(cruise_available=True)
+  cs.buttonEvents = [structs.CarState.ButtonEvent(pressed=True, type=ButtonType.laneCenteringToggle)]
+  return cs
+
+
+@pytest.mark.parametrize("event", [EventName.steerUnavailable, EventName.buttonCancel, EventName.wrongGear, EventName.belowEngageSpeed])
+def test_lane_centering_press_cannot_override_entry_block(event):
+  sd = make_selfdrive(0, brand="volkswagen")
+  guidance = SteeringAssistanceBehavior(sd)
+  sd.events.add(event)
+  guidance.update(lane_centering_press())
+  assert not guidance.active
+  assert not sd.events_iq.has(EventNameIQ.laneCenteringSelected)
+  assert guidance.state_machine.state == GuidanceState.disabled
+
+
+@pytest.mark.parametrize("other_event", [None, EventName.steerUnavailable, EventName.parkBrake, EventName.buttonCancel])
+def test_lane_centering_with_service_brake(other_event):
+  sd = make_selfdrive(0, brand="volkswagen")
+  sd.state_machine = StateMachine()
+  sd.state_machine.state = log.SelfdriveState.OpenpilotState.enabled
+  guidance = SteeringAssistanceBehavior(sd)
+  cs = lane_centering_press()
+  cs.brakePressed = True
+  sd.events.add(EventName.pedalPressed)
+  if other_event is not None:
+    sd.events.add(other_event)
+  sd.enabled, sd.active = sd.state_machine.update(sd.events)
+  guidance.update(cs)
+  assert not sd.enabled
+  assert guidance.active == (other_event is None)
+  assert sd.events_iq.has(EventNameIQ.laneCenteringSelected) == (other_event is None)
+
+
+@pytest.mark.parametrize("mode,armed", [(DriverInterventionMode.SUSPEND, True), (DriverInterventionMode.CANCEL, False)])
+def test_select_while_braking_respects_brake_mode(mode, armed):
+  sd = make_selfdrive(0, brand="volkswagen")
+  guidance = SteeringAssistanceBehavior(sd)
+  guidance.steering_mode_on_brake = mode
+  for i in range(4):
+    cs = lane_centering_press() if i == 0 else make_vw_car_state(cruise_available=True)
+    cs.brakePressed = i < 3
+    sd.events.clear()
+    sd.events_iq.clear()
+    if i < 2:
+      sd.events.add(EventName.pedalPressed)
+    guidance.update(cs)
+    assert guidance.enabled == armed
+    assert guidance.active == (armed and not cs.brakePressed)
+    assert not sd.enabled
+    sd.CS_prev = cs
+
+
+def test_brake_standby_selection_can_be_cancelled_before_release():
+  sd = make_selfdrive(0, brand="volkswagen")
+  guidance = SteeringAssistanceBehavior(sd)
+  guidance.steering_mode_on_brake = DriverInterventionMode.SUSPEND
+  for press, brake, armed in [(True, True, True), (False, True, True), (True, True, False), (False, False, False)]:
+    cs = lane_centering_press() if press else make_vw_car_state(cruise_available=True)
+    cs.brakePressed = brake
+    sd.events.clear()
+    sd.events_iq.clear()
+    guidance.update(cs)
+    assert guidance.enabled == armed
+    assert not guidance.active
+    sd.CS_prev = cs
+
+
+def test_brake_standby_fault_clears_selection():
+  sd = make_selfdrive(0, brand="volkswagen")
+  guidance = SteeringAssistanceBehavior(sd)
+  guidance.steering_mode_on_brake = DriverInterventionMode.SUSPEND
+  cs = lane_centering_press()
+  cs.brakePressed = True
+  sd.events.add(EventName.pedalPressed)
+  guidance.update(cs)
+  assert guidance.enabled and not guidance.active
+  sd.CS_prev = cs
+
+  for brake_held in (True, False):
+    cs = make_vw_car_state(cruise_available=True)
+    cs.brakePressed = brake_held
+    sd.events.clear()
+    sd.events_iq.clear()
+    if brake_held:
+      sd.events.add(EventName.steerUnavailable)
+    guidance.update(cs)
+    assert not guidance.enabled and not guidance.active
+    sd.CS_prev = cs
+
+
+def test_lane_centering_press_outside_cruise_and_disengagement_reset():
+  sd = make_selfdrive(0, brand="volkswagen", aol_enabled=False)
+  guidance = SteeringAssistanceBehavior(sd)
+  guidance.update(lane_centering_press())
+  assert not guidance.cruise_steering_paused and not guidance.active
+
+  sd.enabled = True
+  invalid_press = lane_centering_press()
+  invalid_press.canValid = False
+  guidance.update(invalid_press)
+  assert not guidance.cruise_steering_paused
+  guidance.update(lane_centering_press())
+  assert guidance.cruise_steering_paused
+
+  sd.enabled = False
+  guidance.update(make_vw_car_state(cruise_available=True))
+  assert not guidance.cruise_steering_paused
 
 
 def test_steering_override_parks_guidance_when_enabled():

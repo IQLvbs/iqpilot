@@ -150,16 +150,16 @@ class GuidanceStateMachine:
   def _can_take_pit_stop(self):
     return self._events.contains_in_list(PAUSE_WITH_STOCK_EVENTS) or self._events_iq.contains_in_list(PAUSE_WITH_IQ_EVENTS)
 
-  def _capture_pulse(self) -> GuidancePulse:
+  def _capture_pulse(self, brake_standby: bool) -> GuidancePulse:
     return GuidancePulse(
       wake_ping=self._sees_event(GUIDANCE_AVAILABLE_SIGNAL),
-      gate_closed=self._sees_event(GUIDANCE_GATE_BLOCK_SIGNAL),
+      gate_closed=brake_standby or self._sees_event(GUIDANCE_GATE_BLOCK_SIGNAL),
       cooldown_call=self._sees_event(GUIDANCE_SUPPRESSION_SIGNAL),
       driver_kill=self._sees_event(GUIDANCE_OPERATOR_OFF_SIGNAL),
       hard_cut=self._sees_event(GUIDANCE_HARD_CUT_SIGNAL),
       hands_on_wheel=self._sees_event(GUIDANCE_DRIVER_OVERRIDE_SIGNAL),
       hush_cut=self._events_iq.has(EventNameIQ.alcDisengagedSilent),
-      pit_stop_ready=self._can_take_pit_stop(),
+      pit_stop_ready=brake_standby or self._can_take_pit_stop(),
     )
 
   def _start_grace_period(self):
@@ -236,8 +236,8 @@ class GuidanceStateMachine:
       return State.overriding
     return State.enabled
 
-  def update(self):
-    pulse = self._capture_pulse()
+  def update(self, brake_standby=False):
+    pulse = self._capture_pulse(brake_standby)
     handler = {
       State.disabled: self._handle_disabled,
       State.enabled: self._handle_enabled,
@@ -287,6 +287,8 @@ class SteeringAssistanceBehavior:
     self.events, self.events_iq = sd.events, sd.events_iq
 
     self.enabled = self.active = self.available = False
+    self.cruise_steering_paused = False
+    self._selected_on_brake = False
     self.pause_on_lateral_override = False
     self._main_live = None
     self._main_live_prev = False
@@ -488,7 +490,7 @@ class SteeringAssistanceBehavior:
     if self.main_enabled_toggle and self._main_live and (resume or not self._main_live_prev):
       self._emit(_Q.alcEngaged)
 
-  def _phase_buttons(self, cs):
+  def _phase_buttons(self, cs, lane_centering_pressed):
     kill_all = False
     long_dropped_out = self.selfdrive.enabled_prev and not self.selfdrive.enabled
     for be in cs.buttonEvents:
@@ -502,6 +504,21 @@ class SteeringAssistanceBehavior:
       self._emit(_Q.alcDisengaged)
       if self.selfdrive.enabled:
         kill_all = True
+    if lane_centering_pressed:
+      if self.enabled:
+        self._emit(_Q.alcDisengaged)
+      elif self._lateral_offered(cs) and (self._main_live or not self.main_enabled_toggle):
+        # Cruise already processed pedalPressed. Apply the lateral brake
+        # setting here and check the remaining entry blockers below.
+        if cs.brakePressed:
+          if self.steering_mode_on_brake == DriverInterventionMode.CANCEL or cs.gasPressed or cs.regenBraking:
+            return kill_all
+          self._drop(_E.pedalPressed)
+        blocked = any(self.events.contains(et) or self.events_iq.contains(et)
+                      for et in (ET.NO_ENTRY, ET.USER_DISABLE, ET.IMMEDIATE_DISABLE, ET.SOFT_DISABLE))
+        if not blocked:
+          self._emit(_Q.alcEngaged)
+          self._selected_on_brake = cs.brakePressed and self.steering_mode_on_brake == DriverInterventionMode.SUSPEND
     return kill_all
 
   def _phase_availability(self, cs):
@@ -523,15 +540,15 @@ class SteeringAssistanceBehavior:
 
   def _phase_resume_from_pause(self, cs):
     held = self.state_machine.state is State.paused
-    if held and self._may_silently_resume(cs):
+    if held and not self._selected_on_brake and self._may_silently_resume(cs):
       self._emit(_Q.alcEngagedSilent)
 
-  def update_events(self, cs):
+  def update_events(self, cs, lane_centering_pressed=False):
     self._track_main_cruise(cs)
     self._phase_joystick(cs)
     self._phase_soften_for_lateral_session(cs)
     self._phase_engagement(cs)
-    kill_all = self._phase_buttons(cs)
+    kill_all = self._phase_buttons(cs, lane_centering_pressed)
     self._phase_availability(cs)
     self._phase_brake_policy(cs)
     self._phase_resume_from_pause(cs)
@@ -543,15 +560,36 @@ class SteeringAssistanceBehavior:
       self._raise(_E.buttonCancel)
 
   def update(self, cs):
+    sd = self.selfdrive
+    # A receive timeout reuses CS_prev, including its previous button edges.
+    fresh_car_state = cs is not sd.CS_prev and cs.canValid
+    lane_centering_pressed = fresh_car_state and any(b.type == _BTN.laneCenteringToggle and b.pressed for b in cs.buttonEvents)
     if not self.enabled_toggle and not self.params.get_bool("JoystickDebugMode"):
+      # With ordinary cruise, the toggle can suppress steering only within an existing engagement.
+      if not sd.enabled:
+        self.cruise_steering_paused = False
+      elif lane_centering_pressed:
+        self.cruise_steering_paused = not self.cruise_steering_paused
+        self._emit(_Q.laneCenteringOff if self.cruise_steering_paused else _Q.laneCenteringSelected)
       return
-    self.update_events(cs)
+    was_enabled = self.enabled
+    if fresh_car_state and not cs.brakePressed:
+      self._selected_on_brake = False
+    self.update_events(cs, lane_centering_pressed)
     self.update_state()
+    if not self.enabled:
+      self._selected_on_brake = False
+    if self.enabled or not sd.enabled:
+      self.cruise_steering_paused = False
+    elif lane_centering_pressed and was_enabled:
+      self.cruise_steering_paused = True
+    if lane_centering_pressed and was_enabled != self.enabled:
+      self._emit(_Q.laneCenteringSelected if self.enabled else _Q.laneCenteringOff)
 
   def update_state(self):
     sd = self.selfdrive
     sd.enabled_prev = sd.enabled
     runnable = sd.initialized and not self.CP.passive
     if runnable:
-      verdict = self.state_machine.update()
+      verdict = self.state_machine.update(brake_standby=self._selected_on_brake)
       self.enabled, self.active = verdict

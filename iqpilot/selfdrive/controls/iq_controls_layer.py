@@ -65,7 +65,10 @@ class IQControlsLayer(InferenceStateBase):
     if self.blinker_pause_lateral.update(sm['carState']):
       return False
 
-    aol = sm['iqState'].aol
+    iq_state = sm['iqState']
+    if iq_state.cruiseSteeringPaused:
+      return False
+    aol = iq_state.aol
     stock_active = bool(sm['selfdriveState'].active)
     if self._maneuver_mode:
       return stock_active or bool(aol.available and aol.active)
