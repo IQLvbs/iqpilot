@@ -803,7 +803,8 @@ def flash_agnos_update(manifest_path: str, target_slot_number: int, cloudlog, st
 
 def _flash_agnos_update(manifest_path: str, target_slot_number: int, cloudlog, state_fd: int, standalone=False) -> None:
   verify_manifest_signature(manifest_path)
-  update = json.load(open(manifest_path))
+  with open(manifest_path) as f:
+    update = json.load(f)
   _discard_swap_marker(state_fd)
 
   cloudlog.info(f"Target slot {target_slot_number}")
@@ -832,12 +833,14 @@ def _flash_agnos_update(manifest_path: str, target_slot_number: int, cloudlog, s
 
 def verify_agnos_update(manifest_path: str, target_slot_number: int) -> bool:
   verify_manifest_signature(manifest_path)
-  update = json.load(open(manifest_path))
+  with open(manifest_path) as f:
+    update = json.load(f)
   return all(verify_partition(target_slot_number, partition) for partition in update)
 
 def preflight_image_auth(manifest_path: str) -> None:
   verify_manifest_signature(manifest_path)
-  update = json.load(open(manifest_path))
+  with open(manifest_path) as f:
+    update = json.load(f)
   for partition in update:
     url = partition.get('url', '')
     if _is_private_os_image(url):

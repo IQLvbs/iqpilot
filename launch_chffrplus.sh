@@ -233,6 +233,13 @@ function launch {
     fi
   fi
 
+  if [ -f /AGNOS ] && [ -f /VERSION ] && [ "${SKIP_AGNOS:-0}" != 1 ] &&
+      [ ! -x /usr/local/venv/bin/python3 ] &&
+      ! agnos_version_allowed "$(< /VERSION)" "$AGNOS_VERSION"; then
+    agnos_init
+    return
+  fi
+
   # Migrate stock DRM AGNOS with its own Python before loading the IQ.OS runtime.
   if [ -f /AGNOS ] && [ -f /VERSION ] && [ -d /run/systemd/system ] &&
       [ ! -f /run/iqpilot-boot-prepare.done ] && [ "${SKIP_AGNOS:-0}" != 1 ] &&
