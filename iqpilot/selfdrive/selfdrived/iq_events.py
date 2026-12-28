@@ -362,6 +362,13 @@ _CABIN_BLOCK_EVENTS: EVENTS_IQ_TYPE = {
 }
 
 _NOTICE_EVENTS: EVENTS_IQ_TYPE = {
+  EventNameIQ.laneCenteringOff: {
+    ET.PERMANENT: Alert("Lane Centering Off", "Steer Manually", AlertStatus.normal, AlertSize.mid,
+                        Priority.LOW, VisualAlert.none, AudibleAlert.disengage, 2.),
+  },
+  EventNameIQ.laneCenteringSelected: {
+    ET.PERMANENT: NormalPermanentAlert("Lane Centering Selected", duration=2.),
+  },
   EventNameIQ.carModeMismatchNotice: {
     ET.WARNING: wrong_car_mode_alert,
   },

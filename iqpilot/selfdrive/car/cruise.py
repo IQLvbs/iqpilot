@@ -5,6 +5,7 @@ from iqpilot.cereal import car
 from iqpilot.common.constants import CV
 from iqpilot.cereal import car, custom
 from iqdbc.car import structs
+from iqdbc.car.volkswagen.values import uses_audi_cruise_stalk
 from iqpilot.common.params import Params
 from iqpilot.common.realtime import DT_CTRL
 from iqpilot.selfdrive.car.long_increments import LongIncrementConfig, read_long_increment_config, resolve_button_step
@@ -303,8 +304,15 @@ class VCruiseHelper(VCruiseHelperIQ):
     button_type = None
 
     v_cruise_delta = 1. if is_metric else IMPERIAL_INCREMENT
+    audi_set_captures_speed = uses_audi_cruise_stalk(self.CP)
 
     for b in CS.buttonEvents:
+      if (b.type == ButtonType.setCruise and audi_set_captures_speed
+          and self.v_cruise_initialized and self.speed_limit_state != SpeedLimitAssistState.preActive):
+        # In standby the stalk requests engagement on release, before carControl reports enabled.
+        if (enabled and b.pressed) or (not enabled and not b.pressed and CS.buttonEnable):
+          self.v_cruise_kph = float(np.clip(round(CS.vEgo * CV.MS_TO_KPH, 1), self.v_cruise_min, V_CRUISE_MAX))
+          return
       if b.type.raw in self.button_timers and not b.pressed:
         if self.button_timers[b.type.raw] > CRUISE_LONG_PRESS:
           return  # end long press
@@ -336,7 +344,7 @@ class VCruiseHelper(VCruiseHelperIQ):
     else:
       self.v_cruise_kph += v_cruise_delta * CRUISE_INTERVAL_SIGN[button_type]
 
-    if enabled and CS.gasPressed and button_type in (ButtonType.decelCruise, ButtonType.setCruise):
+    if enabled and CS.gasPressed and not audi_set_captures_speed and button_type in (ButtonType.decelCruise, ButtonType.setCruise):
       self.v_cruise_kph = max(self.v_cruise_kph, CS.vEgo * CV.MS_TO_KPH)
 
     self.v_cruise_kph = np.clip(round(self.v_cruise_kph, 1), self.v_cruise_min, V_CRUISE_MAX)

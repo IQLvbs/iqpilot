@@ -42,6 +42,7 @@ struct LeadData {
 
 struct IQState @0xfb0932cf1bde8c5a {
   aol @0 :AlwaysOnLateral;
+  cruiseSteeringPaused @1 :Bool;  # driver selected manual steering during this cruise engagement
 
   enum AudibleAlert {
     none @0;
@@ -324,6 +325,8 @@ struct IQOnroadEvent @0xf4621d3ee9233bc9 {
 
     navKeepLeft @34;
     navKeepRight @35;
+    laneCenteringOff @36;
+    laneCenteringSelected @37;
 
   }
 }
