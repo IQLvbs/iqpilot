@@ -1,0 +1,28 @@
+"""
+Copyright © IQ.Lvbs, part of Project Teal Lvbs, All Rights Reserved, licensed under https://iqlvbs.com/terms
+"""
+
+
+def extend_fw_versions(fw_versions, new_fw_versions):
+  for c, f in new_fw_versions.items():
+    if c not in fw_versions:
+      fw_versions[c] = f
+      continue
+
+    for e, new_fw_list in f.items():
+      if e not in fw_versions[c]:
+        fw_versions[c][e] = new_fw_list
+      else:
+        fw_versions[c][e].extend(new_fw_list)
+
+  return fw_versions
+
+
+def extend_fingerprints(fingerprints, new_fingerprints):
+  for car, fp_list in new_fingerprints.items():
+    if car not in fingerprints:
+      fingerprints[car] = fp_list
+    else:
+      fingerprints[car].extend(fp_list)
+
+  return fingerprints

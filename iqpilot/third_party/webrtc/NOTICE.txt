@@ -1,0 +1,10 @@
+Vendored WebRTC transport sources used by iqrtcd.
+
+libdatachannel v0.24.0   MPL-2.0       https://github.com/paullouisageneau/libdatachannel   libdatachannel/LICENSE
+libjuice                 MPL-2.0       https://github.com/paullouisageneau/libjuice         libjuice/LICENSE
+libsrtp 2.7.0            BSD-3-Clause  https://github.com/cisco/libsrtp                     libsrtp/LICENSE
+usrsctp                  BSD-3-Clause  https://github.com/sctplab/usrsctp                   usrsctp/LICENSE.md
+plog                     MIT           https://github.com/SergiusTheBest/plog               libdatachannel/src/global.cpp
+
+The transport sources are trimmed for the IQPilot native build; retained license notices are listed above.
+They are compiled by SConscript in this directory; none of them is shipped as a Python package.

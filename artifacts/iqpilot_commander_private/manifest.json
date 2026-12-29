@@ -1,0 +1,40 @@
+{
+  "bundle_version": 1798582623,
+  "python/_iqclosure/_vendored.json": {
+    "mode": 420,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "size": 3
+  },
+  "python/iqpilot_private/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/konn3kt/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/konn3kt/iqlvbs/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/konn3kt/iqlvbs/iqlvbs_commander.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "a92399cec244abdc76d02cfe3d61c72ef7a911b801bab62cd2dd126cc657b8e4",
+    "size": 1064928
+  },
+  "runtime": {
+    "entries": {
+      "iqpilot_private.konn3kt.iqlvbs.iqlvbs_commander": {
+        "path": "python/iqpilot_private/konn3kt/iqlvbs/iqlvbs_commander.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      }
+    }
+  },
+  "signatures": {
+    "python/iqpilot_private/konn3kt/iqlvbs/iqlvbs_commander.cpython-312-aarch64-linux-gnu.so": "/stfn40g6jyEY037Vo79m/xrbURvqAXF77OsnCdDF9j0Te3H2iPS8F0S49J8CsTlVqF87bpgiX3Fsf+H1p27Bw=="
+  }
+}

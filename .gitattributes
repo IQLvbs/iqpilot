@@ -1,0 +1,50 @@
+* text=auto eol=lf
+
+# to move existing files into LFS:
+# git add --renormalize .
+iqpilot/talos/assets/icons/iq/rotate-ccw.svg -filter -diff -merge -text
+iqpilot/talos/assets/icons/iq/rotate-ccw.png -filter -diff -merge -text
+iqpilot/talos/assets/icons/iq/rotate-cw.svg -filter -diff -merge -text
+iqpilot/talos/assets/icons/iq/rotate-cw.png -filter -diff -merge -text
+iqpilot/talos/assets/icons/iq/square-parking.svg -filter -diff -merge -text
+iqpilot/talos/assets/icons/iq/square-parking.png -filter -diff -merge -text
+
+# Keep this icon in regular git (not LFS) for lightweight branding iteration.
+iqpilot/talos/assets/icons_mici/experimental_mode_mici.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/experimental_mode_tizi.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/onroad/driver_monitoring/dm_center.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/onroad/driver_monitoring/dm_cone.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/konn3kt_icon.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/buttons/toggle_dot_enabled.png -filter -diff -merge -text
+iqpilot/talos/assets -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/buttons/toggle_pill_enabled.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/offroad_alerts/green_wheel.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/setup/green_button.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/setup/green_button_pressed.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/setup/green_dm.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/setup/green_info.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/setup/small_slider/slider_green_rounded_rectangle.png -filter -diff -merge -text
+iqpilot/talos/assets/images/spinner_iq.png -filter -diff -merge -text
+iqpilot/talos/assets/images/k3_spinner.png -filter -diff -merge -text
+iqpilot/talos/assets/icons/camera.png -filter -diff -merge -text
+iqpilot/talos/assets/fonts/Syncopate-Regular.ttf -filter -diff -merge -text
+iqpilot/tools/jotpluggler/assets/bootstrap-icons.ttf -filter -diff -merge -text
+
+# mici UI icons stored as plain PNG — gitlab LFS server lacks these objects
+iqpilot/talos/assets/icons_mici/buttons/button_circle_pressed.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/buttons/button_circle_red_pressed.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/models.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/brightness.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/camera.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/keyboard/enter.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/keyboard/enter_disabled.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/software.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/settings/vehicle.png -filter -diff -merge -text
+iqpilot/talos/assets/icons_mici/speedometer.png -filter -diff -merge -text
+
+iqpilot/talos/assets/icons/iq/*.png -filter -diff -merge -text
+iqpilot/cereal/schema.bin binary
+
+
+iqpilot/talos/assets/fonts/*.png -filter -diff -merge -text
+iqpilot/talos/assets/fonts/*.fnt -filter -diff -merge -text

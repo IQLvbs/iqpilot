@@ -1,0 +1,218 @@
+{
+  "bundle_version": 1798584441,
+  "python/_iqclosure/_vendored.json": {
+    "mode": 420,
+    "sha256": "accb0c3146a8cee42e1da99c1b8d000d6ab489e4d6184f05df64bdb9b5092f31",
+    "size": 601
+  },
+  "python/_iqclosure/iqpilot/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/common/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/common/gpio.py": {
+    "mode": 420,
+    "sha256": "a89522ad9cdb50d7e8d76f87a953b9631ce80778b4dbc963dad57818ff77fc32",
+    "size": 1641
+  },
+  "python/_iqclosure/iqpilot/common/i2c.py": {
+    "mode": 420,
+    "sha256": "bf9294b13022fcdbdfdab67568770947ec36f1963925757f552cc26e3de22a88",
+    "size": 2706
+  },
+  "python/_iqclosure/iqpilot/common/realtime.py": {
+    "mode": 420,
+    "sha256": "f8a4807ebf92479689510f27e6dc9f85f8c667e74288e9a394a9dcace158a5e0",
+    "size": 5151
+  },
+  "python/_iqclosure/iqpilot/common/swaglog.py": {
+    "mode": 420,
+    "sha256": "d031f4e3c2ce20a531307b0dd52b806269ea527fea03ffa7e2618b135f6e9799",
+    "size": 9863
+  },
+  "python/_iqclosure/iqpilot/common/time_helpers.py": {
+    "mode": 420,
+    "sha256": "05c5914109e0d14248d969ad50259af18a0d592badccc47b8249783f8f5eb34b",
+    "size": 4317
+  },
+  "python/_iqclosure/iqpilot/common/utils.py": {
+    "mode": 420,
+    "sha256": "c04faacb7a0e620eb48f547f041028f0f76e4f2be97493d3c51f65e3c8c55146",
+    "size": 4882
+  },
+  "python/_iqclosure/iqpilot/system/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/daemon_client.py": {
+    "mode": 420,
+    "sha256": "0ef96eeb59b7abddd5adec214968ac743c381afe50bfa048e78c6f6420aa3987",
+    "size": 1315
+  },
+  "python/_iqclosure/iqpilot/system/hardware/__init__.py": {
+    "mode": 420,
+    "sha256": "8f4bf666cd6483b6ddeb250b60c622c1ae8c45afd069e901be0ba842ecb63eec",
+    "size": 1730
+  },
+  "python/_iqclosure/iqpilot/system/hardware/base.py": {
+    "mode": 420,
+    "sha256": "f030823f1a4cb48efe240dc99ad819f3d8a0a08f37907729cdaa33ab19189f9f",
+    "size": 5348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/hw.py": {
+    "mode": 420,
+    "sha256": "067e7bb795e7866824e56a384d7793aff61b6c49fe149298717711dce0dfddec",
+    "size": 4149
+  },
+  "python/_iqclosure/iqpilot/system/hardware/pc/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/pc/hardware.py": {
+    "mode": 420,
+    "sha256": "2520895597c375ae570bd04d5f189e874c89d642f3f07bdbeb20388cb6691433",
+    "size": 258
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/amplifier.py": {
+    "mode": 420,
+    "sha256": "5ec99717c2cef5d88f8bfe209d6f7ce325003ea84fd2b80ecce1cd2ffec7967a",
+    "size": 8279
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/gsma_ci_bundle.pem": {
+    "mode": 420,
+    "sha256": "9e6de5acb3306a261275c664d85ed49cab3d60179c2715580b32329131ebbca3",
+    "size": 6671
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/hardware.py": {
+    "mode": 420,
+    "sha256": "c144afe9d17c06eccda8b95c053ce9e747b14c5dc5f7b3de053c4f49d2755b54",
+    "size": 22735
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/lpa.py": {
+    "mode": 420,
+    "sha256": "6bdc31de7b9f894b263d547c598ace1e279dabafecdd31146ff92c0ce4ae584c",
+    "size": 48322
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/pins.py": {
+    "mode": 420,
+    "sha256": "949d1cbfec1c9147ced19edaba06c3a71058fb99434132b3a2432e8a5ac7dbc2",
+    "size": 387
+  },
+  "python/_iqclosure/iqpilot/system/modem/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/modem/line_status.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "d3fbe8a94d47d88924b58371c1ca4abc79de7fd2be2c0c4a64df97e990102acf",
+    "size": 135792
+  },
+  "python/_iqclosure/iqpilot/system/network/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/network/client.py": {
+    "mode": 420,
+    "sha256": "6b0fe9478853e7d4854731e320074fb88e214488d9d74e13f8cc7719ccb12e5b",
+    "size": 12457
+  },
+  "python/_iqclosure/iqpilot/system/network/hotspot.py": {
+    "mode": 420,
+    "sha256": "064daf54aa5f7137b7f7bf3aa3dc391177122f2c15e2371150c3afb7c84ffb5d",
+    "size": 1110
+  },
+  "python/iqpilot_private/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/iqvd/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/iqvd/iqvd.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "ae53ae83c640b9292c206d1b88ef4d83ed8ab6a07ab9fbca35bcc9609bcac879",
+    "size": 1261568
+  },
+  "python/iqpilot_private/iqvd/native/iqvd_native": {
+    "mode": 488,
+    "sha256": "0b87935d4ce651832f8d8f929a26c08df75c138e46862ea2a279aa4603857c19",
+    "size": 723632
+  },
+  "python/iqpilot_private/iqvd/offload/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/iqvd/offload/client.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "f46c8a5f15f45f4595652b46f4362bfb34ad72a9db70f36188e1cf7e7e9b6c88",
+    "size": 1064784
+  },
+  "python/iqpilot_private/iqvd/offload/geometry.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "9e241691b3697011951e2606d52c7e39ea65632c07dbc6cc5d42a1eefea7927d",
+    "size": 1064736
+  },
+  "python/iqpilot_private/iqvd/offload/protocol.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "16162ecee040d82d1d3ca432e5156319010ffc4823dee94b007bf096b0581900",
+    "size": 1064688
+  },
+  "runtime": {
+    "entries": {
+      "iqpilot_private.iqvd.iqvd": {
+        "path": "python/iqpilot_private/iqvd/iqvd.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.iqvd.iqvd_native": {
+        "env": [
+          "PARAMS_ROOT",
+          "OPENPILOT_PREFIX"
+        ],
+        "path": "python/iqpilot_private/iqvd/native/iqvd_native",
+        "type": "native-exec"
+      },
+      "iqpilot_private.iqvd.offload.client": {
+        "path": "python/iqpilot_private/iqvd/offload/client.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.iqvd.offload.geometry": {
+        "path": "python/iqpilot_private/iqvd/offload/geometry.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.iqvd.offload.protocol": {
+        "path": "python/iqpilot_private/iqvd/offload/protocol.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      }
+    }
+  },
+  "signatures": {
+    "python/_iqclosure/iqpilot/system/modem/line_status.cpython-312-aarch64-linux-gnu.so": "sCHTSFijsPDfP75G40TyEjQu3Zi7eMqXhZeY1HiJmeKMiKwuV4nAPfxuPYQqS/juqlLB1fo3lXxh0ickrt58DQ==",
+    "python/iqpilot_private/iqvd/iqvd.cpython-312-aarch64-linux-gnu.so": "LunwTf1+/iPWwh+6x6wi/ghHlONlUElRDrbFL8LT0oUeCukdznpsTrUGyEwIxwViM3q2AANHm9W2FFyU532/Dw==",
+    "python/iqpilot_private/iqvd/native/iqvd_native": "VNImfwNwDoH+XWkPMaMVEHGZqXG3i5839nGATnkekx+UAEypK06HKKQhDawM/POMZ220KbeIO1XoBAhz2C24CQ==",
+    "python/iqpilot_private/iqvd/offload/client.cpython-312-aarch64-linux-gnu.so": "AltAUfz42logl/2HyI1rF8tMdYoEbDMlu167sHAb57/3NG+QuVMZcsvlYciCeFPX0oFO2Y2cS14kbtRHblXgBw==",
+    "python/iqpilot_private/iqvd/offload/geometry.cpython-312-aarch64-linux-gnu.so": "hOsAiifp/hKAsqVP3/PaRzqKQ1jTBMOBsfVlODg8GyvY+UgMVMkamtjDSBRxN8kRO3XmomGx50CMW5t44nlTAg==",
+    "python/iqpilot_private/iqvd/offload/protocol.cpython-312-aarch64-linux-gnu.so": "P1RrksjeZ+rqYiTE/puShjH35yN07jZbgw6RqxR8HtI9qjzYRtF3gvviET4WT2ryLL02n7jA2DZ+d3r9OXBZDw=="
+  }
+}
