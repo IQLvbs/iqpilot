@@ -5,6 +5,7 @@ from iqdbc.car.lateral import apply_driver_steer_torque_limits, common_fault_avo
 from iqdbc.car.common.conversions import Conversions as CV
 from iqdbc.car.hyundai import hyundaicanfd, hyundaican
 from iqdbc.car.hyundai.hyundaicanfd import CanBus
+from iqdbc.car.hyundai.tucson_pull import TucsonPull
 from iqdbc.car.hyundai.values import HyundaiFlags, Buttons, CarControllerParams, CAR
 from iqdbc.car.interfaces import CarControllerBase
 
@@ -69,6 +70,7 @@ class CarController(CarControllerBase):
     self.angle_limit_counter = 0
 
     self.accel_last = 0
+    self.pull = TucsonPull() if CP.carFingerprint == CAR.HYUNDAI_TUCSON_4TH_GEN and not CP.flags & (HyundaiFlags.HYBRID | HyundaiFlags.EV) else None
     self.comfort = None
     self.apply_torque_last = 0
     self.car_fingerprint = CP.carFingerprint
@@ -204,6 +206,8 @@ class CarController(CarControllerBase):
         can_sends.extend(hyundaicanfd.create_fca_warning_light(self.packer, self.CAN, self.frame))
       can_sends.extend(hyundaicanfd.create_camera_keepalive(self.CP, self.packer, self.CAN, self.frame))
       if self.frame % 2 == 0:
+        if self.pull is not None:
+          accel = self.pull.update(CC, CS, accel, self.accel_last, stopping)
         scc_control = hyundaicanfd.create_acc_control(self.packer, self.CAN, CC.enabled, self.accel_last, accel, stopping, CC.cruiseControl.override,
                                                       set_speed_in_units, hud_control, self.comfort)
         can_sends.append(scc_control)
