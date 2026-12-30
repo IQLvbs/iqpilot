@@ -55,6 +55,7 @@ class CarState(CarStateBase):
     self.buttons_counter = 0
 
     self.cruise_info = {}
+    self.gear_shift = (False, 0, 0)  # shifting, current, target
 
     self.cluster_speed = 0
     self.cluster_speed_counter = CLUSTER_SAMPLE_RATE
@@ -213,6 +214,9 @@ class CarState(CarStateBase):
 
     gear = cp.vl[self.gear_msg_canfd]["GEAR"]
     ret.gearShifter = self.parse_gear_shifter(self.shifter_values.get(gear))
+    if self.gear_msg_canfd == "GEAR_ALT":
+      gear_alt = cp.vl["GEAR_ALT"]
+      self.gear_shift = (gear_alt["SHIFTING"] == 1, int(gear_alt["GEAR_CURRENT"]), int(gear_alt["GEAR_TARGET"]))
 
     self.parse_wheel_speeds(ret,
       cp.vl["WHEEL_SPEEDS"]["WHL_SpdFLVal"],
