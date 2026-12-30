@@ -8,6 +8,8 @@ from iqdbc.car.hyundai.hyundaicanfd import CanBus
 from iqdbc.car.hyundai.values import HyundaiFlags, Buttons, CarControllerParams, CAR
 from iqdbc.car.interfaces import CarControllerBase
 
+STOP_RELEASE_FRAMES = 10  # 0.1 s
+
 VisualAlert = structs.CarControl.HUDControl.VisualAlert
 LongCtrlState = structs.CarControl.Actuators.LongControlState
 
@@ -69,6 +71,7 @@ class CarController(CarControllerBase):
     self.angle_limit_counter = 0
 
     self.accel_last = 0
+    self.stop_released = STOP_RELEASE_FRAMES
     self.comfort = None
     self.apply_torque_last = 0
     self.car_fingerprint = CP.carFingerprint
@@ -93,6 +96,9 @@ class CarController(CarControllerBase):
 
     accel = float(np.clip(actuators.accel, CarControllerParams.ACCEL_MIN, CarControllerParams.ACCEL_MAX))
     stopping = actuators.longControlState == LongCtrlState.stopping
+    # the car takes every drop of StopReq as "go": at a standstill it counts only once it has lasted
+    self.stop_released = 0 if stopping else min(self.stop_released + 1, STOP_RELEASE_FRAMES)
+    stopping |= CC.longActive and CS.out.standstill and self.stop_released < STOP_RELEASE_FRAMES
     set_speed_in_units = hud_control.setSpeed * (CV.MS_TO_KPH if CS.is_metric else CV.MS_TO_MPH)
 
     can_sends = []
