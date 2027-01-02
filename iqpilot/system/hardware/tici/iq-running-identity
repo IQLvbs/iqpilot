@@ -1,0 +1,10 @@
+#!/bin/sh
+# Copyright (c) 2026 IQ.Lvbs. All rights reserved. https://konn3kt.com/tos/
+REPO=${IQ_RUNNING_REPO:-/data/iqpilot}
+RUNNING=$(readlink -f "$REPO" 2> /dev/null) || RUNNING=$REPO
+release_field() { [ -r "$RUNNING/.iqpilot-release.json" ] && tr ',{}' '\n\n\n' < "$RUNNING/.iqpilot-release.json" | sed -n "s/^ *\"$1\" *: *\"\([^\"]*\)\" *\$/\1/p" | head -n 1; }
+head=$(release_field commit)
+[ -n "$head" ] || head=$(head -n 1 "$RUNNING"/*_COMMIT 2> /dev/null)
+[ -n "$head" ] || head=$(git -C "$RUNNING" -c safe.directory='*' rev-parse HEAD 2> /dev/null)
+[ -n "$head" ] || exit 1
+printf '%s\n' "$head"

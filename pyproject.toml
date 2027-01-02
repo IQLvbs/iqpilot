@@ -1,0 +1,169 @@
+[project]
+name = "iqpilot"
+requires-python = ">= 3.12.3, < 3.13"
+license = {text = "Copyright © IQ.Lvbs, part of Project Teal Lvbs, All Rights Reserved, licensed under https://iqlvbs.com/terms"}
+version = "0.1.0"
+description = "an advanced driver assistance system"
+authors = [
+  {name = "Vehicle Researcher", email="user@comma.ai"}
+]
+
+dependencies = [
+  "sounddevice",  # micd + soundd
+  "pyserial",     # pigeond + qcomgpsd
+  "requests",     # many one-off uses
+  "crcmod-plus",  # cars + qcomgpsd
+  "tqdm",         # cars (fw_versions.py) on start + many one-off uses
+
+  "cffi",
+  "scons",
+  "numpy >=2.0",
+
+  "aiohttp",
+  "av",
+
+  "libusb1",
+
+  "pyzmq",
+  "xattr ; sys_platform != 'win32'",  # used in place of 'os.getxattr' for macOS compatibility
+
+  "PyJWT",
+  "json-rpc",
+  "websocket_client",
+
+  "inputs",
+
+  "psutil",
+  "pycryptodome", # used in updated/casync, panda, body, and a test
+  "cryptography", # proprietary bundle signing / verification
+  "setproctitle",
+
+  "zstandard",
+  "qrcode",
+  "jeepney",
+]
+
+[project.urls]
+Homepage = "https://konn3kt.com"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+  ".",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-p iqpilot.tools.pytest_plugin --ignore=iqpilot/third_party -Werror --strict-config --strict-markers --durations=10"
+pythonpath = ["."]
+cpp_files = "test_*"
+cpp_harness = ".venv/bin/python3 iqpilot/talos/test/cpp_harness.py"
+python_files = "test_*.py"
+asyncio_default_fixture_loop_scope = "function"
+xfail_strict = true
+markers = [
+  "native_replay: needs built native replay binaries and a recorded bench drive; not in the host shards, run by the drive_replay units",
+  "car_ports: public car-port integration tests run in the dedicated parallel lane",
+  "linux: tests that require Linux services or IPC",
+  "mutant_sweep: slow mutation sweeps that run in their own private units",
+  "model_validation: model compilation or inference validation excluded from the current matrix",
+  "release: tests that run against a release checkout",
+  "slow: tests that run in the dedicated ARM64 slow lane",
+  "opt_in_e2e: GPU end-to-end tests that need explicit opt-in hardware and weights and are deselected from CI lanes",
+  "nuitka_compile: tests that compile with nuitka, which only the builder image has; deselected from the pilot lanes",
+  "tici: tests that are only meant to run on the C3/C3X",
+  "skip_tici_setup: mark test to skip tici setup fixture"
+]
+testpaths = [
+  "iqpilot/common",
+  "iqpilot/talos",
+  "iqpilot/system",
+  "iqpilot/tools",
+  "iqpilot/cereal",
+  "iqpilot",
+]
+
+[tool.codespell]
+quiet-level = 3
+ignore-words-list = "bu,ro,te,ue,alo,hda,ois,nam,nams,ned,som,parm,setts,inout,warmup,bumb,nd,sie,preints,whit,indexIn,ws,uint,grey,deque,stdio,amin,BA,LITE,atEnd,UIs,errorString,arange,FocusIn,od,tim,relA,hist,copyable,jupyter,thead,TGE,abl,lite"
+builtin = "clear,rare,informal,code,names,en-GB_to_en-US"
+skip = "./iqpilot/third_party/*, *.po, uv.lock, *.onnx, ./iqpilot/cereal/gen/*, */c_generated_code/*, iqpilot/talos/assets/offroad/mici_fcc.html, iqpilot/talos/assets/*"
+
+[tool.ruff]
+indent-width = 2
+lint.select = [
+  "E", "F", "W", "PIE", "C4", "ISC", "A", "B",
+  "NPY", # numpy
+  "UP",  # pyupgrade
+  "TRY203", "TRY400", "TRY401", # try/excepts
+  "RUF008", "RUF100",
+  "TID251",
+  "PLE", "PLR1704",
+]
+lint.ignore = [
+  "E741",
+  "E402",
+  "C408",
+  "ISC003",
+  "B027",
+  "B024",
+  "NPY002",  # new numpy random syntax is worse
+  "UP045", "UP007",  # these don't play nice with raylib atm
+]
+line-length = 160
+target-version ="py311"
+exclude = [
+  "body",
+  "cereal",
+  "third_party",
+  "*.ipynb",
+  "generated",
+]
+lint.flake8-implicit-str-concat.allow-multiline = false
+
+[tool.ruff.lint.per-file-ignores]
+"iqpilot/common/time_helpers.py" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"talos".msg = "Use iqpilot.talos"
+"common".msg = "Use iqpilot.common"
+"system".msg = "Use iqpilot.system"
+"third_party".msg = "Use iqpilot.third_party"
+"tools".msg = "Use iqpilot.tools"
+"pytest.main".msg = "pytest.main requires special handling that is easy to mess up!"
+"unittest".msg = "Use pytest"
+"time.time".msg = "Use time.monotonic"
+
+"raylib_nb.measure_text_ex".msg = "Use iqpilot.system.ui.lib.text_measure"
+"raylib_nb.is_mouse_button_pressed".msg = "This can miss events. Use Widget._handle_mouse_press"
+"raylib_nb.is_mouse_button_released".msg = "This can miss events. Use Widget._handle_mouse_release"
+"raylib_nb.draw_text".msg = "Use a function (such as rl.draw_font_ex) that takes font as an argument"
+
+[tool.ruff.format]
+quote-style = "preserve"
+
+[tool.ty.src]
+exclude = [
+  "iqpilot/cereal/",
+  "iqpilot/third_party/",
+]
+
+[tool.ty.rules]
+unresolved-import = "ignore"
+unresolved-attribute = "ignore"
+invalid-method-override = "ignore"
+possibly-missing-attribute = "ignore"
+invalid-assignment = "ignore"
+no-matching-overload = "ignore"
+invalid-argument-type = "ignore"
+call-non-callable = "ignore"
+unsupported-operator = "ignore"
+not-subscriptable = "ignore"
+
+[tool.uv.sources]

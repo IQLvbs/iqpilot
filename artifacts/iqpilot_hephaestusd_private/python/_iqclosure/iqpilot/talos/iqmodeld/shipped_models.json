@@ -1,0 +1,29 @@
+{
+  "models": {
+    "default": {
+      "file": "novaspark.meow",
+      "sha256": "041c3aecd1e452936ec71f6f5fa8d38ddb73a70bd83103533537ddc4ea2027f0",
+      "size": 97620864
+    },
+    "dm": {
+      "file": "dmonitoring_model.meow",
+      "sha256": "19fc73ae4772af72ec77e8c752a26fb50c56626a61acc11cb2622df8c702dd7a",
+      "size": 13440000
+    },
+    "dm_raw_ar_ox": {
+      "file": "dmonitoring_model_raw_ar_ox.meow",
+      "sha256": "d28e1e78b319d081d88213f68bc9ba49b1a86e6d754f04427b782433cae0b4e2",
+      "size": 19870720
+    },
+    "dm_raw_os": {
+      "file": "dmonitoring_model_raw_os.meow",
+      "sha256": "81913b28e8ed9e40decb744c615fd30efa3a9c90ce848a23c9d686be8333ecc4",
+      "size": 19870720
+    },
+    "yolox": {
+      "file": "yolox_nano.meow",
+      "sha256": "da9eb6f4c8b2da0f1ecd27aafe45adf61ec0897d586a10608895aebafdab140d",
+      "size": 4355456
+    }
+  }
+}

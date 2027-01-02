@@ -1,0 +1,4 @@
+{"table_id": 5, "temp_hotspot": 1, "temp_mem": 4, "msg_get_ppt_limit": 51, "msg_transfer_table": 18, "size": 412,
+ "fields": {"AvgTemperature": [140, "H", 12], "AverageSocketPower": [136, "H", 1], "AverageGfxActivity": [124, "H", 1], "AverageGfxclkFrequencyPostDs": [48, "H", 1],
+            "AvgFanRpm": [170, "H", 1], "AverageGfxclkFrequencyPreDs": [46, "H", 1], "AverageGfxclkFrequencyTarget": [44, "H", 1], "AverageUclkActivity": [126, "H", 1],
+            "PcieRate": [166, "B", 1], "PcieWidth": [167, "B", 1], "ThrottlingPercentage": [172, "B", 21], "AverageTotalBoardPower": [138, "H", 1]}}

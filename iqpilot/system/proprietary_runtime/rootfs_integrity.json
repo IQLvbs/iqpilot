@@ -1,0 +1,67 @@
+{
+  "entries": [
+    {
+      "mode": 493,
+      "path": "iqpilot_bundle_runner",
+      "relative_to": "runtime_root",
+      "sha256": "a90aeb4578c129c652894e8a643e5ce0d5098c290b59a40bbf2efbc0f8f22e47",
+      "size": 264376
+    },
+    {
+      "mode": 493,
+      "path": "iqpilot_bundle_prune",
+      "relative_to": "runtime_root",
+      "sha256": "3409b96dc497dceda431a71130a2ac5064cfc203eb540e136b2bb5c3bd4d6b98",
+      "size": 264336
+    },
+    {
+      "mode": 493,
+      "path": "libiq_verified_loader.so",
+      "relative_to": "runtime_root",
+      "sha256": "e16c5b634562fbc62e69d8f61dce7605b9a9114dec5511796586e816078d8d4b",
+      "size": 264200
+    },
+    {
+      "mode": 420,
+      "path": "python/openpilot/__init__.py",
+      "relative_to": "runtime_root",
+      "sha256": "acff7d771dbec2a17c97ea2de7c0a86f12f1119616932ddb09e7c670bf2eed25",
+      "size": 580
+    },
+    {
+      "mode": 420,
+      "path": "python/openpilot/system/__init__.py",
+      "relative_to": "runtime_root",
+      "sha256": "399977f784cfb3a5e1c1d2f4e75619214c37ec2b4127802f0b739ab8e768ce82",
+      "size": 602
+    },
+    {
+      "mode": 420,
+      "path": "python/openpilot/system/proprietary_runtime/__init__.py",
+      "relative_to": "runtime_root",
+      "sha256": "3243b0edf306e17fe860e0c2a64fc2354be0d72ad12b613eea1dfeb426bb522b",
+      "size": 742
+    },
+    {
+      "mode": 493,
+      "path": "python/openpilot/system/proprietary_runtime/_verified_import.so",
+      "relative_to": "runtime_root",
+      "sha256": "031118600be0cbc94c1df97479e204d01a6ae5c6bde78eae076ad9d856e0acc7",
+      "size": 330112
+    },
+    {
+      "mode": 420,
+      "path": "/usr/lib/systemd/system/hephaestusd.service",
+      "relative_to": "absolute",
+      "sha256": "284b3a2792160c8bfcfc87899cbe8abdcde6b4f7bb18fa6821bf914dd7d55470",
+      "size": 1570
+    },
+    {
+      "mode": 420,
+      "path": "/usr/lib/systemd/system/ble-transportd.service",
+      "relative_to": "absolute",
+      "sha256": "e143641eb5d0ab66a9da254b0bba9539e52e2af3750a0e6276f6f632a0ee5f53",
+      "size": 1732
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "Offroad_ModelDownload": {
+    "text": "%1",
+    "severity": 1
+  },
+  "Offroad_InvalidTime": {
+    "text": "The device clock is not set, so it cannot reach konn3kt or download updates. Connect to a network with internet access, or turn on Phone GPS in the app.",
+    "severity": 1
+  },
+  "Offroad_TemperatureTooHigh": {
+    "text": "Device temperature too high. System cooling down before starting. Current internal component temperature: %1",
+    "severity": 0
+  },
+  "Offroad_ConnectivityNeededPrompt": {
+    "text": "Immediately connect to the internet to check for updates. If you do not connect to the internet, iqpilot won't engage in %1",
+    "severity": 0,
+    "_comment": "Set extra field to number of days"
+  },
+  "Offroad_ConnectivityNeeded": {
+    "text": "Connect to internet to check for updates. iqpilot won't automatically start until it connects to internet to check for updates.",
+    "severity": 1
+  },
+  "Offroad_UpdateFailed": {
+    "text": "Unable to download updates\n%1",
+    "severity": 1,
+    "_comment": "Set extra field to the failed reason."
+  },
+  "Offroad_IsTakingSnapshot": {
+    "text": "Taking camera snapshots. System won't start until finished.",
+    "severity": 0
+  },
+  "Offroad_NeosUpdate": {
+    "text": "An update to your device's operating system is downloading in the background. You will be prompted to update when it's ready to install.",
+    "severity": 0
+  },
+  "Offroad_UnregisteredHardware": {
+    "text": "Failed to register device with konn3kt. If you need assistance, contact IQ.Pilot support.%1",
+    "severity": 1
+  },
+  "Offroad_StorageMissing": {
+    "text": "NVMe drive not mounted.",
+    "severity": 1
+  },
+  "Offroad_OnroadTokenFailed": {
+    "text": "IQ.Pilot could not record that this boot went onroad, so the panda stays in no-output mode. Reboot the device; if this repeats, contact support.",
+    "severity": 1
+  },
+  "Offroad_PandaUpdate": {
+    "text": "The car interface could not be updated, so driving assistance stays off. Install the update again.",
+    "severity": 1
+  },
+  "Offroad_TeslaVehicleKey": {
+    "text": "The Tesla's Bluetooth key could not be confirmed. Park and pair the car again in Vehicle settings.",
+    "severity": 1
+  },
+  "Offroad_CarUnrecognized": {
+    "text": "iqpilot was unable to identify your car. Your car is either unsupported or its ECUs are not recognized. Please submit a pull request to add the firmware versions to the proper vehicle.",
+    "severity": 0
+  },
+  "Offroad_Recalibration": {
+    "text": "iqpilot detected a change in the device's mounting position. Ensure the device is fully seated in the mount and the mount is firmly secured to the windshield.",
+    "severity": 0
+  },
+  "Offroad_OSMUpdateRequired": {
+    "text": "OpenStreetMap database is out of date. New maps must be downloaded if you wish to continue using OpenStreetMap data for Enhanced Speed Control and road name display.\n\n%1",
+    "severity": 0
+  },
+  "Offroad_ExcessiveActuation": {
+    "text": "Excessive %1 actuation detected on your last drive. Please contact IQ.Pilot support and share your device ID for troubleshooting.",
+    "severity": 1,
+    "_comment": "Set extra field to lateral or longitudinal."
+  },
+  "Offroad_EgpuNotDetected": {
+    "text": "eGPU dock not detected. Check USB and 12V connections.",
+    "severity": 0
+  },
+  "Offroad_EgpuFansObstructed": {
+    "text": "eGPU dock fans obstructed. Check the fans.",
+    "severity": 0
+  },
+  "Offroad_EgpuOverheated": {
+    "text": "eGPU dock overheated. Allow it to cool.",
+    "severity": 0
+  },
+  "Offroad_EgpuPcieUnavailable": {
+    "text": "eGPU dock PCIe unavailable. %1",
+    "severity": 0
+  },
+  "Offroad_EgpuUncompiled": {
+    "text": "eGPU big model not compiled. Keep ignition on and reboot the device.",
+    "severity": 0
+  },
+  "Offroad_EgpuUpdateFailed": {
+    "text": "eGPU dock update failed. Check the USB cable.",
+    "severity": 0
+  },
+  "Offroad_EgpuUsbSlow": {
+    "text": "eGPU dock USB link is slow. Check the USB cable. The current speed is %1.",
+    "severity": 0
+  },
+  "Offroad_StorageLow": {
+    "text": "Storage is almost full and drive recordings are not what is filling it, so only the last few minutes of driving are kept. Remove unused models or maps to free space.",
+    "severity": 1
+  },
+  "Offroad_OsServiceSkipped": {
+    "text": "IQ.OS started without these services: %1. Reboot the device. If this stays, contact IQ.Pilot support.",
+    "severity": 1
+  },
+  "Offroad_NativeFallback": {
+    "text": "This device's IQ.OS is missing the verified runtime the native processes need (%1), so they run their slower fallback. Keep the device online: the IQ.OS update this release asks for installs on its own.",
+    "severity": 0
+  },
+  "Offroad_NavAssistUnavailable": {
+    "text": "Navigation assist is off (%1). Navigation turn signals and known-turn steering stay off until it is repaired by an update; the rest of driving assistance is unaffected.",
+    "severity": 0
+  },
+  "Offroad_ModelKeyInstall": {
+    "text": "%1. Driving assistance starts once it is installed.",
+    "severity": 1
+  },
+  "Offroad_ModelUnavailable": {
+    "severity": 1,
+    "text": "The driving model is not available on this device. Choose another model in Settings."
+  },
+  "Offroad_ModelFallbackDefault": {
+    "severity": 0,
+    "text": "iqpilot is not running your selected driving model (%1). Choose Default or another model in Settings."
+  },
+  "Offroad_CardInitRefused": {
+    "text": "Driving assistance is off for this drive: the native car setup failed (%1) and this car does not fall back to the slower setup. Restart the car; if this keeps showing, keep the device online so an update can repair it.",
+    "severity": 1
+  },
+  "Offroad_DeviceKey": {
+    "text": "%1",
+    "severity": 1
+  },
+  "Offroad_ConnectionServiceRefused": {
+    "text": "The konn3kt connection is off because its service could not start safely. Reboot the device; if this keeps showing, install the current update.",
+
+    "severity": 1
+  },
+  "Offroad_IdentityKey": {
+    "text": "This device's identity key doesn't match or can't be checked, so uploads, model downloads and the IQ.Lvbs app may not work. Contact support. Going back to version 1.0 also needs support.",
+    "severity": 1
+  },
+  "Offroad_BundleRefused": {
+    "text": "Part of the software couldn't be verified: %1 was not started. Restart the device; if this stays, install the update again.",
+    "severity": 1
+  },
+  "Offroad_BundleKeyRefused": {
+    "text": "Part of IQ.Pilot can't start because a saved key is damaged or belongs to another device. To fix it, park the car, restart the device, tap the screen repeatedly while it starts, and confirm the reset. This erases all data on the device. You need internet afterwards.",
+    "severity": 1
+  },
+  "Offroad_BundleKey": {
+    "text": "%1",
+    "severity": 0
+  },
+  "Offroad_CameraFault": {
+    "text": "A camera did not start (%1). Restart the car; if this keeps showing, contact IQ.Pilot support.",
+    "severity": 1
+  }
+}

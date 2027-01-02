@@ -1,0 +1,354 @@
+{
+  "bundle_version": 1798864987,
+  "python/_iqclosure/_vendored.json": {
+    "mode": 420,
+    "sha256": "3268ff8d0a7337fdd6f4c4c98c4e5984090f1d212ad3b0ce6dc0a583687f9c99",
+    "size": 757
+  },
+  "python/_iqclosure/iqpilot/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/common/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/common/constants.py": {
+    "mode": 420,
+    "sha256": "a1288d66bebf7cf401060bb1a08f49b9e1da36c2654a404ce5bca78e3dbd4bdb",
+    "size": 399
+  },
+  "python/_iqclosure/iqpilot/common/gpio.py": {
+    "mode": 420,
+    "sha256": "a89522ad9cdb50d7e8d76f87a953b9631ce80778b4dbc963dad57818ff77fc32",
+    "size": 1641
+  },
+  "python/_iqclosure/iqpilot/common/gps.py": {
+    "mode": 420,
+    "sha256": "28c6cfd1ade66a00bf4d79108f5121fb19ce38e96c94018a6ef3b740bef24a26",
+    "size": 202
+  },
+  "python/_iqclosure/iqpilot/common/i2c.py": {
+    "mode": 420,
+    "sha256": "bf9294b13022fcdbdfdab67568770947ec36f1963925757f552cc26e3de22a88",
+    "size": 2706
+  },
+  "python/_iqclosure/iqpilot/common/realtime.py": {
+    "mode": 420,
+    "sha256": "f8a4807ebf92479689510f27e6dc9f85f8c667e74288e9a394a9dcace158a5e0",
+    "size": 5151
+  },
+  "python/_iqclosure/iqpilot/common/swaglog.py": {
+    "mode": 420,
+    "sha256": "d031f4e3c2ce20a531307b0dd52b806269ea527fea03ffa7e2618b135f6e9799",
+    "size": 9863
+  },
+  "python/_iqclosure/iqpilot/common/time_helpers.py": {
+    "mode": 420,
+    "sha256": "05c5914109e0d14248d969ad50259af18a0d592badccc47b8249783f8f5eb34b",
+    "size": 4317
+  },
+  "python/_iqclosure/iqpilot/common/utils.py": {
+    "mode": 420,
+    "sha256": "c04faacb7a0e620eb48f547f041028f0f76e4f2be97493d3c51f65e3c8c55146",
+    "size": 4882
+  },
+  "python/_iqclosure/iqpilot/system/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/daemon_client.py": {
+    "mode": 420,
+    "sha256": "0ef96eeb59b7abddd5adec214968ac743c381afe50bfa048e78c6f6420aa3987",
+    "size": 1315
+  },
+  "python/_iqclosure/iqpilot/system/hardware/__init__.py": {
+    "mode": 420,
+    "sha256": "8f4bf666cd6483b6ddeb250b60c622c1ae8c45afd069e901be0ba842ecb63eec",
+    "size": 1730
+  },
+  "python/_iqclosure/iqpilot/system/hardware/base.py": {
+    "mode": 420,
+    "sha256": "f030823f1a4cb48efe240dc99ad819f3d8a0a08f37907729cdaa33ab19189f9f",
+    "size": 5348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/hw.py": {
+    "mode": 420,
+    "sha256": "067e7bb795e7866824e56a384d7793aff61b6c49fe149298717711dce0dfddec",
+    "size": 4149
+  },
+  "python/_iqclosure/iqpilot/system/hardware/pc/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/pc/hardware.py": {
+    "mode": 420,
+    "sha256": "2520895597c375ae570bd04d5f189e874c89d642f3f07bdbeb20388cb6691433",
+    "size": 258
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/amplifier.py": {
+    "mode": 420,
+    "sha256": "5ec99717c2cef5d88f8bfe209d6f7ce325003ea84fd2b80ecce1cd2ffec7967a",
+    "size": 8279
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/gsma_ci_bundle.pem": {
+    "mode": 420,
+    "sha256": "9e6de5acb3306a261275c664d85ed49cab3d60179c2715580b32329131ebbca3",
+    "size": 6671
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/hardware.py": {
+    "mode": 420,
+    "sha256": "c144afe9d17c06eccda8b95c053ce9e747b14c5dc5f7b3de053c4f49d2755b54",
+    "size": 22735
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/lpa.py": {
+    "mode": 420,
+    "sha256": "6bdc31de7b9f894b263d547c598ace1e279dabafecdd31146ff92c0ce4ae584c",
+    "size": 48322
+  },
+  "python/_iqclosure/iqpilot/system/hardware/tici/pins.py": {
+    "mode": 420,
+    "sha256": "949d1cbfec1c9147ced19edaba06c3a71058fb99434132b3a2432e8a5ac7dbc2",
+    "size": 387
+  },
+  "python/_iqclosure/iqpilot/system/modem/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/modem/line_status.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "d3fbe8a94d47d88924b58371c1ca4abc79de7fd2be2c0c4a64df97e990102acf",
+    "size": 135792
+  },
+  "python/_iqclosure/iqpilot/system/network/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/system/network/client.py": {
+    "mode": 420,
+    "sha256": "6b0fe9478853e7d4854731e320074fb88e214488d9d74e13f8cc7719ccb12e5b",
+    "size": 12457
+  },
+  "python/_iqclosure/iqpilot/system/network/hotspot.py": {
+    "mode": 420,
+    "sha256": "064daf54aa5f7137b7f7bf3aa3dc391177122f2c15e2371150c3afb7c84ffb5d",
+    "size": 1110
+  },
+  "python/_iqclosure/iqpilot/talos/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/talos/controls/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/talos/controls/lib/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/talos/controls/lib/helpers/__init__.py": {
+    "mode": 420,
+    "sha256": "ee23d1d67dbd910afaee064b7bd63aa601b655c7fb1a59c0ee3fe4ff8f2d202e",
+    "size": 348
+  },
+  "python/_iqclosure/iqpilot/talos/controls/lib/helpers/lane_change.py": {
+    "mode": 420,
+    "sha256": "cb4c66b73f6a4f97fdc1457c580c00cdcb4c2d6cb460cb1fe187397089695a70",
+    "size": 3133
+  },
+  "python/_iqclosure/iqpilot/talos/controls/lib/helpers/lane_turn.py": {
+    "mode": 420,
+    "sha256": "8089861c37ff9a49744cd4adf8488584f343ff6da82096804940c38a2e1b2e0b",
+    "size": 3008
+  },
+  "python/iqpilot_private/__init__.py": {
+    "mode": 420,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": 0
+  },
+  "python/iqpilot_private/navd/__init__.py": {
+    "mode": 420,
+    "sha256": "3faeaa3363b2f50fa135ad4c1f2466853d684d562120425f77a58039837fd8fb",
+    "size": 69
+  },
+  "python/iqpilot_private/navd/action_engine.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "35d973ed02476c79652309b9f70ac72e75ae568ced8a9a979093635a00366995",
+    "size": 1130416
+  },
+  "python/iqpilot_private/navd/amap_client.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "66b979aadcce31fa0f6672d028d67c9db0c05042c5805ea9ddaea1a4679165a4",
+    "size": 1261376
+  },
+  "python/iqpilot_private/navd/china_boundary.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "6c47060e7f3f472e8a2d7ee83e8b7178275c21a0ef9ee1407fd4c37ef3751d38",
+    "size": 1130336
+  },
+  "python/iqpilot_private/navd/corner_facts.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "1c2383558231bce054a9ab45095376a593e152c0c545bee0c7a9e2b1d0a49858",
+    "size": 1130368
+  },
+  "python/iqpilot_private/navd/helpers.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "2aa0e1f87d4fbb6527bedaa9e9b358ac4b0e5eca8e5ef22f0c8fa510d52bd789",
+    "size": 1064896
+  },
+  "python/iqpilot_private/navd/iqmapd.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "61d04160908344df82b48086f04ab54e1cdc7eb18ba257c39e8fecfcb692710a",
+    "size": 1064896
+  },
+  "python/iqpilot_private/navd/known_turns.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "9ab4a46137d77ddfc3904fa2494e130f54b8a02314ba7159ff384be37be8c370",
+    "size": 1130528
+  },
+  "python/iqpilot_private/navd/native/iqmapd_native": {
+    "mode": 488,
+    "sha256": "6936da73d3acad4fc966507cb2aee8a65d0671ff7c8e35dde789640102fc5249",
+    "size": 2690248
+  },
+  "python/iqpilot_private/navd/native/libiq_nav_assist.so": {
+    "mode": 416,
+    "sha256": "9444bcc1c79f9862953b722586ada28822ddf06283b1460df7001a030708a71f",
+    "size": 67136
+  },
+  "python/iqpilot_private/navd/native/libiqamap.so": {
+    "mode": 416,
+    "sha256": "469b63dc740c6613dd5e5a9e520160eec92c72312076a73b277bb79561ab0d45",
+    "size": 5465624
+  },
+  "python/iqpilot_private/navd/native/navd_native": {
+    "mode": 488,
+    "sha256": "340220a29343c4c7d46d830029c8d70f026289ae80ea3f2d0880158e3b214cf4",
+    "size": 10136072
+  },
+  "python/iqpilot_private/navd/nav_contract.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "e6b10cfd3816bd57cd5c1aeadbb67e951f2ca2be650076a877fba1b387cd30d6",
+    "size": 999216
+  },
+  "python/iqpilot_private/navd/nav_turn_signals.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "cb4ec9bad11ade4b0b5e672dd264974d00a19a1eeccb0e0b14aec2c8cfbf359e",
+    "size": 1130368
+  },
+  "python/iqpilot_private/navd/runtime_common.cpython-312-aarch64-linux-gnu.so": {
+    "mode": 416,
+    "sha256": "4ea0f5f93e1e194a8c8d94bc372f3810d778cfd3bcd642c302e7464fb574ccde",
+    "size": 1130368
+  },
+  "runtime": {
+    "entries": {
+      "iqpilot_private.navd.action_engine": {
+        "path": "python/iqpilot_private/navd/action_engine.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.amap_client": {
+        "path": "python/iqpilot_private/navd/amap_client.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.amap_native": {
+        "path": "python/iqpilot_private/navd/native/libiqamap.so",
+        "type": "native-library"
+      },
+      "iqpilot_private.navd.china_boundary": {
+        "path": "python/iqpilot_private/navd/china_boundary.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.corner_facts": {
+        "path": "python/iqpilot_private/navd/corner_facts.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.helpers": {
+        "path": "python/iqpilot_private/navd/helpers.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.iqmapd": {
+        "path": "python/iqpilot_private/navd/iqmapd.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.iqmapd_native": {
+        "env": [
+          "PARAMS_ROOT",
+          "OPENPILOT_PREFIX"
+        ],
+        "path": "python/iqpilot_private/navd/native/iqmapd_native",
+        "type": "native-exec"
+      },
+      "iqpilot_private.navd.known_turns": {
+        "path": "python/iqpilot_private/navd/known_turns.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.native.nav_assist": {
+        "path": "python/iqpilot_private/navd/native/libiq_nav_assist.so",
+        "type": "native-library"
+      },
+      "iqpilot_private.navd.nav_contract": {
+        "path": "python/iqpilot_private/navd/nav_contract.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.nav_turn_signals": {
+        "path": "python/iqpilot_private/navd/nav_turn_signals.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      },
+      "iqpilot_private.navd.navd_native": {
+        "env": [
+          "PARAMS_ROOT",
+          "OPENPILOT_PREFIX",
+          "IQPILOT_OFFLINE_MAP_ROOT"
+        ],
+        "path": "python/iqpilot_private/navd/native/navd_native",
+        "type": "native-exec"
+      },
+      "iqpilot_private.navd.runtime_common": {
+        "path": "python/iqpilot_private/navd/runtime_common.cpython-312-aarch64-linux-gnu.so",
+        "sealed": true,
+        "type": "python-module"
+      }
+    }
+  },
+  "signatures": {
+    "python/_iqclosure/iqpilot/system/modem/line_status.cpython-312-aarch64-linux-gnu.so": "sCHTSFijsPDfP75G40TyEjQu3Zi7eMqXhZeY1HiJmeKMiKwuV4nAPfxuPYQqS/juqlLB1fo3lXxh0ickrt58DQ==",
+    "python/iqpilot_private/navd/action_engine.cpython-312-aarch64-linux-gnu.so": "e+L+BAwx8LYMkhlgampLD57R62bSPmuEjS0fgsHjkfcRA4lEgUjsYc1i8GIBAcI78ZOVp4P9LOYyIRrhLmzeAQ==",
+    "python/iqpilot_private/navd/amap_client.cpython-312-aarch64-linux-gnu.so": "rwjp+DprSWcWPBRs3kqcT+bCY8dbGvifCTzHP9i3SXscV5ud+mXbtOfRTuEQlEFRt5z4fqRyMy50yF+YqofSDw==",
+    "python/iqpilot_private/navd/china_boundary.cpython-312-aarch64-linux-gnu.so": "APrIppqQTRj8Wh6DG88UMY8bC6u+3U9vQGSMcOHBdBUvDwrY9mZFORl0d1YbO/er2SIjKgiTWlLa01i6QaTxDg==",
+    "python/iqpilot_private/navd/corner_facts.cpython-312-aarch64-linux-gnu.so": "+z45gzGEy+YYgbdC/E2vUAXOuDIq1AEDmqtC3HxP9qt2QpREMHK52vwogSJkEoo9qNb9ecqEQnwE71G4qcmiAw==",
+    "python/iqpilot_private/navd/helpers.cpython-312-aarch64-linux-gnu.so": "GOIgDTShTLLa4+2Rcid3XTt0TDuVXk7vJxtvf4WWk+H4W+eGnqsQwRjjGKxf6F+mq+ugVn7L+ezmpxZumsn2Aw==",
+    "python/iqpilot_private/navd/iqmapd.cpython-312-aarch64-linux-gnu.so": "5yh+5cXpY4DglFVnQv/hRudR1O84NPUL+EiildVgTZE4CICLlpko7uiaTd+hUtK8TCLn1PJg26S5Kjd5iVPSDg==",
+    "python/iqpilot_private/navd/known_turns.cpython-312-aarch64-linux-gnu.so": "zGsSRQQilQFDNLeSCdhi+OXV4S79QXeElFeY4nqMybQNAWV/LflW8gtDa3JwDNQfy1R3bQMbyEXw8WFo+EATDg==",
+    "python/iqpilot_private/navd/native/iqmapd_native": "1ThYcRAqLh7BUZJE0WR1wJcbgc15QmnfMT/U46zc8cf6/EbJQPzK8P24pNDW/8YkkNyYMMlzfDdNYVNbKe1XAg==",
+    "python/iqpilot_private/navd/native/libiq_nav_assist.so": "L96Gm6ZS/G73iRsYENnZ+WSPET0zq/VzvNPfrNBC3BrPaO3EIv9nTuFj6S6WJWeDh8NNlo7/VafeIMgexLz7Aw==",
+    "python/iqpilot_private/navd/native/libiqamap.so": "GO1PUoi04ZOB/X+59zpyHWoi/eoDGvoSF13cbiYYyk6L7Acqw1nPdGa4tfc4iXdDEK7/08MMcJujiWN/0m20Ag==",
+    "python/iqpilot_private/navd/native/navd_native": "kZSVNYLVLVatiethiK3w3G4Vksnex9q3wRFRFeBCoPQwf9f14bc7YqWA45kJeMnrV/CGiz0Lm9g3MFS0sMKmBg==",
+    "python/iqpilot_private/navd/nav_contract.cpython-312-aarch64-linux-gnu.so": "V5PY+GBTycPVY3bamzvI0SU8su05ohE17t1/e53sPxesAmNPhjnCODVA1JqiiE1V/wQhx6NOgc3rQZMtA0xXAg==",
+    "python/iqpilot_private/navd/nav_turn_signals.cpython-312-aarch64-linux-gnu.so": "67Za6k7rZq4+mBZMOFbFVkBNF7U54yJ1ZACQSGRBsnB+JmVKJ5uY7tToaQMf6FKTbtICO00cdas8wgr17z+fDQ==",
+    "python/iqpilot_private/navd/runtime_common.cpython-312-aarch64-linux-gnu.so": "31914jkDq8/eB/Pe2N0PB35imsctRjtsMkJfOrTlawA7E+zbu7LvEhh0aalvpB5i1OkdDMhTLvJFFYaLcuBDAQ=="
+  }
+}
